@@ -292,6 +292,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
   </div>
   <div class="card"><h2>표준지 시점수정 (지가변동률)</h2>
    <div class="hint">표준지마다 지가변동률 계산 결과를 그대로 붙여넣으세요. 첫 줄 「○○시 ○○구 (25.01.01~25.08.14)(주거)」에서 지역·기간·용도지역을, 마지막 「≒ 1.00631」에서 시점수정치를 읽어 표와 계산에 넣습니다.</div>
+   <div class="hint" style="margin-top:-2px">또는 각 칸의 「📈 지가변동률 계산」을 누르면 한국부동산원 지가변동률을 지역·용도지역만 골라 자동으로 계산해 넣습니다.</div>
    <div class="tqbox" id="tqS"></div>
   </div>
   <div class="card"><h2>인근 거래사례</h2>
@@ -418,6 +419,7 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 <button class="reopen" id="roM" style="right:16px" hidden>메모 열기</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://parkcdapac.github.io/AggBldg/rone/tq.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),Q=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -529,10 +531,21 @@ function parseRate(t){
 const RATE_PH='인천광역시 미추홀구 (25.01.01~25.08.14)(주거)\n2025.01.01 ~ 2025.07.31 : 0.589\n2025.08.01 ~ 2025.08.31 : 0.093\n( 1 + 0.00589 ) * ( 1 + 0.00093 * 14/31 )\n ≒ 1.00631';
 function tqLabel(o){const r=parseRate(o.tqText||'');const v=N(o.tq)||1;return `시점수정치 ${v.toFixed(5)}${r.region?` · ${r.region}`:''}${r.zone?`(${r.zone})`:''}${r.from?` · ${r.from} ~ ${r.to}`:''}`}
 function drawTq(){
- const box=(list,kind,name)=>list.length?list.map((o,i)=>`<div class="tqi"><div class="slh"><b>${name(o,i)}</b><span class="tqv" data-tqv="${kind}:${i}">${esc(tqLabel(o))}</span></div><textarea data-tqk="${kind}:${i}" spellcheck="false" placeholder="${esc(RATE_PH)}">${esc(o.tqText||'')}</textarea></div>`).join(''):`<div class="hint">${kind==='s'?'위에서 표준지를 추가하면':'위에서 사례를 추가하면'} 붙여넣기 칸이 생깁니다.</div>`;
+ const box=(list,kind,name)=>list.length?list.map((o,i)=>`<div class="tqi"><div class="slh"><b>${name(o,i)}</b><button class="b s sm" type="button" data-tqa="${kind}:${i}" style="margin-left:auto;margin-right:8px">📈 지가변동률 계산</button><span class="tqv" data-tqv="${kind}:${i}">${esc(tqLabel(o))}</span></div><textarea data-tqk="${kind}:${i}" spellcheck="false" placeholder="${esc(RATE_PH)}">${esc(o.tqText||'')}</textarea></div>`).join(''):`<div class="hint">${kind==='s'?'위에서 표준지를 추가하면':'위에서 사례를 추가하면'} 붙여넣기 칸이 생깁니다.</div>`;
  if(!$('tqS').contains(document.activeElement))$('tqS').innerHTML=box(S.stds,'s',(o,i)=>`표준지 ${STD[i]} · ${esc(o.loc||'')}`);
  if(!$('tqC').contains(document.activeElement))$('tqC').innerHTML=box(S.cases,'c',(o,i)=>`사례 #${i+1} · ${esc(o.loc||'')}${o.date?` (매매 ${esc(o.date)})`:''}`);
 }
+/* 한국부동산원 지가변동률 자동 계산 (AggBldg/rone/tq.js) */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tqa]');if(!b)return;
+ if(!window.RTQ){alert('시점수정 모듈을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');return}
+ const [kind,i]=b.dataset.tqa.split(':'),o=(kind==='s'?S.stds:S.cases)[+i];if(!o)return;
+ const p0=S.parcels[0]||{},d0=kind==='s'?(dfix(fv('stdDate'))||fv('stdDate')||''):(dfix(o.date)||o.date||'');
+ RTQ.open({tab:'land',lock:['tab'],region:`${p0.sido||''} ${o.loc||''}`,zone:o.zone||p0.zone||'',d0,d1:dfix(fv('baseDate'))||fv('baseDate')||'',
+  onApply:r=>{const zs=(r.sub||'').replace(/지역$/,'').replace(/^(.*)용$/,'$1');
+   o.tqText=[`${RTQ.show(r.region)} (${r.period})(${zs})`,...r.lines.slice(3)].join('\n');o.tq=r.v.toFixed(5);
+   if(kind==='s'&&!dfix(fv('stdDate'))){const el=document.querySelector('[data-k="stdDate"]');if(el)el.value=RTQ.dot(r.from)}
+   if(kind==='c'&&!dfix(o.date))o.date=RTQ.dot(r.from);
+   sync();drawTq()}})});
 document.addEventListener('input',e=>{const k=e.target.dataset.tqk;if(!k)return;const [kind,i]=k.split(':'),o=(kind==='s'?S.stds:S.cases)[+i];if(!o)return;
  o.tqText=e.target.value;const r=parseRate(o.tqText);if(r.tq)o.tq=r.tq;const lab=document.querySelector(`[data-tqv="${k}"]`);if(lab)lab.textContent=tqLabel(o);sync()});
 
