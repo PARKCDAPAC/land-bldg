@@ -167,7 +167,9 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
 .foot{text-align:center;color:var(--mu);font-size:13px;margin-top:22px}
 @media(max-width:1000px){.shell,.shell.ns,.shell.nm{grid-template-columns:minmax(0,1fr)}.rail{position:static}}
 @media(max-width:640px){.hd .warn{display:none}.brand{font-size:16px}.pill{font-size:12px}.pill i{width:30px;height:30px}.steps::before{top:14px}.card{padding:16px}.big div{font-size:23px}}
-.ov{position:fixed;inset:0;z-index:60;background:rgba(10,20,18,.45);display:flex;align-items:flex-start;justify-content:center;padding:max(3vh,12px) max(3vw,12px);overflow:auto}.ov[hidden]{display:none}.ovp{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 20px 20px;width:min(1100px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25)}.ovh{display:flex;align-items:center;gap:8px;margin-bottom:12px}.tft{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.tft th,.tft td{border-bottom:1px solid var(--bd);padding:7px 8px;text-align:left;vertical-align:top}.tft th{background:var(--fill);font-weight:600;white-space:nowrap}.tft td:nth-child(2){text-align:right;white-space:nowrap}.tft tr.hl td,.tft tr.hl th{background:var(--tel)}.mt.on{background:var(--card);color:var(--te);box-shadow:0 1px 2px rgba(0,0,0,.12)}#tqMount .rtq{margin-top:10px}.ksv{font-size:12px;color:var(--ok,#0b6b68);font-weight:600}.pdl{cursor:pointer;text-decoration:underline dotted}.ic{vertical-align:-3px;margin-right:5px}</style>
+.ov{position:fixed;inset:0;z-index:60;background:rgba(10,20,18,.45);display:flex;align-items:flex-start;justify-content:center;padding:max(3vh,12px) max(3vw,12px);overflow:auto}.ov[hidden]{display:none}.ovp{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 20px 20px;width:min(1100px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25)}.ovh{display:flex;align-items:center;gap:8px;margin-bottom:12px}.tft{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.tft th,.tft td{border-bottom:1px solid var(--bd);padding:7px 8px;text-align:left;vertical-align:top}.tft th{background:var(--fill);font-weight:600;white-space:nowrap}.tft td:nth-child(2){text-align:right;white-space:nowrap}.tft tr.hl td,.tft tr.hl th{background:var(--tel)}.mt.on{background:var(--card);color:var(--te);box-shadow:0 1px 2px rgba(0,0,0,.12)}#tqMount .rtq{margin-top:10px}.ksv{font-size:12px;color:var(--ok,#0b6b68);font-weight:600}.pdl{cursor:pointer;text-decoration:underline dotted}.ic{vertical-align:-3px;margin-right:5px}
+.jjov{align-items:stretch;padding:max(2vh,8px) max(2vw,8px)}.jjp{background:var(--card);border:1px solid var(--bd);border-radius:14px;width:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.jjh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--bd)}.jjh .sp{flex:1}#jjFrame{flex:1;width:100%;border:0;min-height:420px;background:#f4f5f7}</style>
 </head>
 <body>
 
@@ -215,6 +217,1260 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
   </div>
  </div>
 </div>
+
+<div class="ov jjov" id="jjOv" hidden>
+ <div class="jjp" role="dialog" aria-label="지적도 그리기">
+  <div class="jjh"><b>지적도 그리기</b><span class="hint" id="jjMsg" style="margin:0"></span><span class="sp"></span>
+   <button class="b" id="jjPut">이 도면 넣기</button><button class="b s" id="jjPutAll">모든 도면 넣기</button><button class="b s" id="jjX">닫기 ✕</button></div>
+  <iframe id="jjFrame" title="지적도 편집기"></iframe>
+ </div>
+</div>
+<script type="text/plain" id="jjSrc"><!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>건물개황도 편집기</title>
+<meta name="description" content="감정평가 건물개황도/지적도 작도 도구. 지번으로 본건·인접 필지·도로를 자동 작도하고, 건물 층수와 제시외건물을 구분해 범례 포함 지적도 양식으로 내보낸다.">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f5f7,#15171b);--panel:light-dark(#ffffff,#1e2127);
+  --ink:light-dark(#1a1d23,#e7e9ee);--mut:light-dark(#6b7280,#9aa1ad);
+  --line:light-dark(#dcdfe5,#333842);--accent:light-dark(#0b64d6,#4f9bff);}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button,input,textarea,select{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;height:100%}
+.bar{display:flex;align-items:center;gap:4px;padding:6px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:5}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:2px 4px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:44px;padding:5px 6px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;line-height:1}
+.tool b{font-size:16px}.tool small{font-size:10px;color:var(--mut)}
+.tool[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tool[aria-pressed=true] small{color:#fff}
+.tool:active{transform:translateY(1px)}
+.spacer{flex:1}
+.ib{min-width:40px;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.ib.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.ib:active{transform:translateY(1px)}
+.stage{position:relative;flex:1;overflow:hidden;background:var(--bg)}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.search{position:absolute;left:10px;top:10px;z-index:4;display:flex;gap:5px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 6px;box-shadow:0 2px 10px rgba(0,0,0,.12);max-width:calc(100% - 20px)}
+.search[hidden]{display:none}
+.search input{border:0;background:transparent;width:min(230px,44vw);padding:5px 4px;outline:none}
+.search button{border:0;background:var(--accent);color:#fff;border-radius:7px;padding:7px 11px;cursor:pointer;font-weight:600;white-space:nowrap}
+.hint{position:absolute;left:50%;top:62px;transform:translateX(-50%);background:rgba(10,12,16,.82);color:#fff;padding:5px 11px;border-radius:20px;font-size:12px;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.hint.hide{display:none}
+.draw-actions{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);display:flex;gap:8px;z-index:4}
+.draw-actions.hide{display:none}
+.zoom{position:absolute;right:10px;bottom:16px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.zoom button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:20px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.propbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 3px 16px rgba(0,0,0,.18);display:none;gap:6px;align-items:center;flex-wrap:wrap;max-width:94vw}
+.propbar.show{display:flex}
+.propbar .t{font-size:12px;color:var(--mut);margin-right:2px}
+.propbar button{border:1px solid var(--line);background:transparent;border-radius:7px;padding:6px 9px;cursor:pointer;font-size:13px}
+.propbar .delete-selection{color:#b5242c;border-color:#d39a9e}
+.propbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.propbar input{border:1px solid var(--line);border-radius:7px;padding:5px 7px;width:92px}
+.drawer{position:absolute;top:0;right:0;height:100%;width:min(340px,86vw);background:var(--panel);border-left:1px solid var(--line);z-index:6;transform:translateX(100%);transition:transform .22s ease;overflow-y:auto;box-shadow:-6px 0 24px rgba(0,0,0,.14)}
+.drawer.open{transform:none}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}*,*::before,*::after{animation:none!important}}
+.sec{border-bottom:1px solid var(--line);padding:12px 14px}
+.sec h3{margin:0 0 9px;font-size:13px}
+.row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.row label{color:var(--mut);font-size:12px;min-width:40px}
+input[type=text],input[type=number],textarea,select{padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);width:100%}
+input[type=range]{flex:1;min-width:80px}
+.mini{padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:transparent;cursor:pointer;font-size:13px}
+.mut{color:var(--mut);font-size:12px}
+.note{font-size:11px;color:var(--mut);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 8px}
+.bglist{display:flex;flex-direction:column;gap:6px}
+.bgitem{display:flex;align-items:center;gap:6px;padding:6px;border:1px solid var(--line);border-radius:8px}
+.bgitem.active{border-color:var(--accent)}
+.bgitem .nm{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgitem button{border:0;background:transparent;cursor:pointer;color:var(--mut);font-size:15px;padding:2px 4px}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(10,12,16,.9);color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.backdrop{position:absolute;inset:0;z-index:5;display:none}
+.backdrop.show{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:none;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:12px;padding:14px;max-width:96vw;max-height:92vh;overflow:auto;text-align:center}
+.modal img{max-width:100%;max-height:72vh;border:1px solid var(--line);border-radius:6px;background:#fff}
+.modal .mrow{margin-top:10px;display:flex;gap:8px;justify-content:center}
+.sheet-tabs{display:flex;gap:6px;align-items:center;padding:6px 10px;overflow-x:auto;background:var(--panel);border-bottom:1px solid var(--line)}
+.sheet-tabs button{flex-shrink:0;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet-tabs [aria-selected="true"]{background:#e9f0ff;color:#16478a;border-color:#8ca9dc}
+.label-editor{position:absolute;z-index:5;width:min(250px,calc(100% - 16px));padding:8px;background:var(--panel);border:1px solid var(--accent);border-radius:8px;box-shadow:0 3px 12px #0002}
+.label-editor textarea{display:block;width:100%;resize:vertical;font:600 15px/1.25 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.label-editor .row{justify-content:flex-end}
+.address-chip{display:inline-flex;flex-shrink:0;align-items:center}
+.address-chip .ib:first-child{border-radius:8px 0 0 8px}
+.address-chip .address-remove{min-width:30px;border-left:0;border-radius:0 8px 8px 0;padding:0 7px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar">
+    <button class="tool" data-tool="select" aria-pressed="true"><b>▣</b><small>선택</small></button>
+    <button class="tool" data-tool="pan"><b>✥</b><small>이동</small></button>
+    <div class="sep"></div>
+    <button class="tool" data-tool="parcel"><b>▱</b><small>필지</small></button>
+    <button class="tool" data-tool="road"><b style="color:#caa100">▰</b><small>도로</small></button>
+    <button class="tool" data-tool="building"><b>⬠</b><small>건물</small></button>
+    <button class="tool" data-tool="boundary"><b>─</b><small>검정선</small></button>
+    <button class="tool" data-tool="zone"><b>┄</b><small>용도지역선</small></button>
+    <button class="tool" data-tool="planroad"><b style="color:#c62828">─</b><small>계획도로선</small></button>
+    <button class="tool" data-tool="label"><b>T</b><small>라벨</small></button>
+    <div class="spacer"></div>
+    <button class="ib" id="satTop" title="위성사진 켜기/끄기">🛰</button>
+    <button class="ib" id="clearTop" title="전체 지우기">🗑</button>
+    <button class="ib" id="undoBtn" title="되돌리기 (Ctrl+Z / ⌘Z)">↶ 되돌리기</button>
+    <button class="ib" id="sheetBtn">📄 양식</button>
+    <button class="ib primary" id="exportBtn">PDF 저장</button>
+    <button class="ib" id="menuBtn">⚙</button>
+  </div>
+
+  <div class="sheet-tabs" aria-label="도면 목록">
+    <div id="sheetTabs" style="display:flex;gap:6px"></div>
+    <button class="ib" id="addAddress" aria-controls="searchForm" aria-expanded="false">＋ 주소 추가</button>
+    <button class="ib" id="addSheet">＋ 새 도면</button>
+    <button class="ib primary" id="fillParcels" hidden>본건 필지 모두 불러오기</button>
+
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <form class="search" id="searchForm" hidden>
+      <input id="jibun" type="text" placeholder="지번 또는 도로명주소 입력" autocomplete="off">
+      <button type="submit">현재 도면에 추가</button>
+    </form>
+    <form class="label-editor" id="labelEditor" hidden>
+      <textarea id="labelInput" rows="3" aria-label="라벨 텍스트" placeholder="표시할 내용을 입력하세요"></textarea>
+      <div class="row"><button class="mini" type="button" id="labelCancel">취소</button><button class="mini" type="submit">적용</button></div>
+    </form>
+    <div class="hint hide" id="hint"></div>
+    <div class="draw-actions hide" id="drawActions">
+      <button class="ib primary" id="finishBtn">완료</button>
+      <button class="ib" id="cancelBtn">취소</button>
+    </div>
+    <div class="zoom">
+      <button id="zin">＋</button><button id="zout">－</button><button id="zfit" style="font-size:13px">맞춤</button>
+    </div>
+    <div class="propbar" id="propbar"></div>
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="drawer" id="drawer">
+      <div class="sec">
+        <h3>브이월드 연동</h3>
+        <div class="row"><label>인증키</label><input id="vwKey" type="text" placeholder="API 인증키"></div>
+        <div class="row"><label>건물레이어</label><input id="bldLayer" type="text" value="LT_C_SPBD"></div>
+        <button class="mini" id="saveKey">저장</button>
+        <p class="note">작성기 ① 단계에 넣은 브이월드 인증키를 그대로 씁니다. 여기서 바꾸면 이 창에서만 쓰입니다.</p>
+      </div>
+      <div class="sec">
+        <h3>지적도 양식</h3>
+        <div class="row"><label>소재지</label><input id="siteAddr" type="text" placeholder="자동 입력(지번 불러오면)"></div>
+        <div class="row"><label>도번</label><input id="pageNo" type="text" placeholder="예: 4" style="width:70px"><label style="min-width:0">주변범위</label><input id="margin" type="number" value="0.7" step="0.1" style="width:70px"></div>
+        <div class="row"><label>본건%</label><input id="subFrac" type="number" value="45" step="4" style="width:64px"><span class="mut">%</span></div>
+        <p class="note">‘주변범위’=필지를 얼마나 넓게 불러올지. ‘본건%’=양식 박스에서 본건이 차지할 크기(클수록 본건 확대, 작을수록 인접 범위 확대).</p>
+      </div>
+      <div class="sec">
+        <h3>배경 이미지 (현황·배치도)</h3>
+        <div class="row"><label for="bgFile" class="mini" style="cursor:pointer">＋ 이미지</label><input id="bgFile" type="file" accept="image/*" multiple hidden></div>
+        <p class="note" style="margin:4px 0">위성은 상단바 🛰 버튼으로 켜고 끄세요(화면 확인용, 출력 양식엔 안 들어감). 도로 도구로 빈 필지를 탭하면 노란색으로 칠해져요.</p>
+        <div class="bglist" id="bgList"></div>
+        <div class="row" id="bgAdjustRow" style="display:none"><label>투명도</label><input id="bgOpacity" type="range" min="0" max="100" value="100"><button class="mini" id="bgMoveBtn">이동/크기</button></div>
+        <div class="row" id="bgScaleRow" style="display:none"><label>크기</label><input id="bgScale" type="range" min="10" max="400" value="100"><span class="mut" id="bgScaleVal">100%</span></div>
+      </div>
+      <div class="sec">
+        <h3>라벨</h3>
+        <textarea id="lblText" placeholder="예: (가)"></textarea>
+        <div class="row"><label>크기</label><input type="range" id="lblSize" min="10" max="34" value="15"><button class="mini" id="lblApply">선택 라벨 적용</button></div>
+      </div>
+      <div class="sec">
+        <h3>정리</h3>
+        <div class="row"><button class="mini" id="delBtn">선택 삭제</button><button class="mini" id="clearBtn">전체 지우기</button></div>
+        <p class="mut" style="margin-top:8px;text-align:right">버전 v18</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box">
+  <div id="modalHost"></div>
+  <div class="mrow"><button class="ib primary" id="dlBtn">PDF 저장</button><button class="ib" id="modalClose">닫기</button></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d'),stage=$('#stage');
+const DPR=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+const LS='gaehwangdo.v2';
+const S={lines:[],bg:[],activeBg:null,view:{s:1,tx:0,ty:0},pxPerM:null,
+  parcels:[],buildings:[],labels:[],geo:null,addr:'',pageNo:'',margin:0.7,loaded:null,subFrac:0.45};
+let tool='select',draft=null,sel=null,drag=null,bgMove=false,history=[],uidn=1;
+const nid=()=>'o'+Date.now().toString(36)+'-'+(uidn++);
+const cfg={key:'',bld:'LT_C_SPBD'};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('gaehwangdo.cfg')||'{}'));}catch(e){}
+const JJ={origin:(()=>{try{return parent.location.origin}catch(e){return location.origin}})(),addrs:[]};window.JJ=JJ;
+const saveCfg=()=>localStorage.setItem('gaehwangdo.cfg',JSON.stringify(cfg));
+
+// ---------- persistence ----------
+let docKey='landjj.sheets';
+const drawingFields=['parcels','buildings','labels','lines','geo','pxPerM','addr','pageNo','margin','subFrac'];
+const capture=()=>Object.fromEntries(drawingFields.map(key=>[key,S[key]]));
+const emptyDrawing={parcels:[],buildings:[],labels:[],lines:[],geo:null,pxPerM:null,addr:'',pageNo:'',
+  margin:.7,subFrac:.45};
+let sheets=[],activeSheet=0,loadingAddress=false;
+const backgrounds=new Map();
+const sheetHistories=new Map();
+function restore(drawing){
+  Object.assign(S,structuredClone({...emptyDrawing,...drawing}));
+  S.loaded=new Set(S.parcels.map(p=>p.pnu).filter(Boolean));
+}
+function save(){
+  sheets[activeSheet]=capture();
+  try{localStorage.setItem(docKey,JSON.stringify({sheets,activeSheet}));}catch(e){}
+  renderTabs();
+}
+function load(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(docKey)||'null');
+    if(saved?.sheets?.length){
+      sheets=saved.sheets;
+      activeSheet=Math.max(0,Math.min(sheets.length-1,saved.activeSheet||0));
+    }else{
+      sheets=[{}];
+    }
+  }catch(e){sheets=[{}];}
+  restore(sheets[activeSheet]);
+  setAddressForm(!addressEntries().length);
+  syncSheetFields();
+  renderTabs();
+}
+function syncSheetFields(){
+  $('#siteAddr').value=S.addr;$('#pageNo').value=S.pageNo;$('#margin').value=S.margin;
+  $('#subFrac').value=Math.round(S.subFrac*100);
+}
+function renderTabs(){
+  const host=$('#sheetTabs');
+  const tabs=sheets.map((sheet,i)=>{
+    const entries=addressEntries(sheet);
+    return entries.length?entries:[{key:null,label:sheet.addr||('도면 '+(i+1))}];
+  });
+  const signature=JSON.stringify([tabs,activeSheet,loadingAddress]);
+  if(host.dataset.state===signature)return;
+  host.dataset.state=signature;
+  host.replaceChildren(...tabs.flatMap((entries,i)=>entries.map(entry=>{
+    const chip=document.createElement('span');chip.className='address-chip';
+    const button=document.createElement('button');
+    button.className='ib';button.type='button';button.textContent=entry.label;button.title=entry.label;
+    button.setAttribute('aria-selected',String(i===activeSheet));
+    button.disabled=loadingAddress;button.onclick=()=>switchSheet(i);
+    chip.appendChild(button);
+    if(entry.key){
+      const remove=document.createElement('button');
+      remove.className='ib address-remove';remove.type='button';remove.textContent='×';
+      remove.title=entry.label+' 제외';remove.setAttribute('aria-label',remove.title);
+      remove.disabled=loadingAddress;
+      remove.onclick=()=>{switchSheet(i);excludeAddress(entry.key);};
+      chip.appendChild(remove);
+    }else{
+      button.style.borderRadius='8px';
+    }
+    return chip;
+  })));
+  $('#addSheet').disabled=loadingAddress;
+  $('#addAddress').disabled=loadingAddress;
+}
+function switchSheet(index){
+  if(loadingAddress||index===activeSheet)return;
+  sheets[activeSheet]=capture();
+  backgrounds.set(activeSheet,S.bg.filter(b=>b.id!=='__sat'));
+  sheetHistories.set(activeSheet,history);
+  activeSheet=index;
+  restore(sheets[index]);
+  S.bg=backgrounds.get(index)||[];S.activeBg=null;bgMove=false;sel=null;history=sheetHistories.get(index)||[];
+  $('#satTop').classList.remove('primary');
+  $('#jibun').value='';setAddressForm(!addressEntries().length);closeLabelEditor();cancelDraft();syncSheetFields();renderBg();syncProp();
+  if(S.parcels.some(p=>p.kind==='subject'))fitSubject();else fit();
+  save();
+}
+$('#addSheet').onclick=()=>{
+  if(loadingAddress)return;
+  sheets.push({});
+  switchSheet(sheets.length-1);
+  $('#jibun').focus();
+};
+function pushH(){
+  history.push(JSON.stringify(capture()));
+  if(history.length>40)history.shift();
+}
+function undo(){
+  if(loadingAddress)return;
+  if(editingLabel){closeLabelEditor();return;}
+  if(draft?.pts.length){
+    draft.pts.pop();
+    if(draft.pts.length)render();else cancelDraft();
+    return;
+  }
+  if(!history.length){toast('되돌릴 작업 없음');return;}
+  restore(JSON.parse(history.pop()));
+  sel=null;syncSheetFields();render();save();syncProp();
+}
+
+// ---------- transforms ----------
+const toW=(sx,sy)=>({x:(sx-S.view.tx)/S.view.s,y:(sy-S.view.ty)/S.view.s});
+const toS=(wx,wy)=>({x:wx*S.view.s+S.view.tx,y:wy*S.view.s+S.view.ty});
+function resize(){const r=stage.getBoundingClientRect();cv.width=Math.round(r.width*DPR);cv.height=Math.round(r.height*DPR);render();}
+new ResizeObserver(resize).observe(stage);
+
+// ---------- JSONP ----------
+let jpid=0;
+function jsonp(url){return new Promise((res,rej)=>{const cb='__vw'+(jpid++),s=document.createElement('script');
+  const t=setTimeout(()=>{rej(new Error('timeout'));cl();},13000);
+  function cl(){clearTimeout(t);try{delete window[cb];}catch(e){window[cb]=undefined;}s.remove();}
+  window[cb]=d=>{res(d);cl();};s.onerror=()=>{rej(new Error('network'));cl();};
+  s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.body.appendChild(s);});}
+
+// ---------- geo ----------
+function geomPolygons(g){
+  if(g?.type==='Polygon')return [g.coordinates];
+  if(g?.type==='MultiPolygon')return g.coordinates;
+  return [];
+}
+function geomRings(g){return geomPolygons(g).map(p=>p[0]);}
+function worldParcel(rings,o){
+  return {pts:ringToWorld(rings[0],o),holes:rings.slice(1).map(ring=>ringToWorld(ring,o))};
+}
+function sameRing(a,b){
+  return a.length===b.length&&a.every((p,i)=>Math.hypot(p.x-b[i].x,p.y-b[i].y)<.0001);
+}
+function featProp(f,keys){const p=f.properties||f.attributes||{};for(const k of Object.keys(p)){const lk=k.toLowerCase();for(const want of keys)if(lk===want||lk.includes(want))return p[k];}return null;}
+function parseJibun(j){if(!j)return{num:'',road:false};j=(''+j).trim();const m=j.match(/((?:산\s*)?\d+(?:-\d+)?)\s*([^\d\s]*)$/);
+  if(!m)return{num:j,road:/도로|^도$/.test(j)};const jimok=m[2]||'';return{num:m[1],road:jimok==='도'||jimok==='도로'};}
+function jibunFromPnu(pnu){
+  const match=String(pnu||'').match(/^\d{10}([12])(\d{4})(\d{4})$/);
+  if(!match||!Number(match[2]))return '';
+  return (match[1]==='2'?'산':'')+Number(match[2])+(Number(match[3])?'-'+Number(match[3]):'');
+}
+function ringsBBox(rings){let a=1e18,b=1e18,c=-1e18,d=-1e18;for(const r of rings)for(const p of r){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1]);}return[a,b,c,d];}
+function ringToWorld(r,o){return r.map(p=>({x:(p[0]-o.lng0)*o.mPerLng,y:-(p[1]-o.lat0)*o.mPerLat}));}
+
+const CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+const circled=n=>CIRC[(n||1)-1]||('('+n+')');
+const KOR='가나다라마바사아자차카타파하';
+function renumberSubjects(){
+  const numbers=new Map();
+  for(const p of S.parcels.filter(p=>p.kind==='subject')){
+    const key=p.pnu||p.id;
+    if(!numbers.has(key))numbers.set(key,numbers.size+1);
+    p.snum=numbers.get(key);
+  }
+}
+function addressEntries(drawing=S){
+  const entries=new Map();
+  const legacy=(drawing.addr||'').split(' / ').filter(Boolean);
+  for(const p of (drawing.parcels||[]).filter(p=>p.kind==='subject')){
+    const key=p.pnu||p.id;
+    if(entries.has(key))continue;
+    const number=p.jibun||jibunFromPnu(p.pnu);
+    const address=p.address||legacy.find(value=>parseJibun(value).num.replace(/\s/g,'')===number)||'';
+    entries.set(key,{key,address,label:address||number||('본건 '+p.snum)});
+  }
+  return [...entries.values()];
+}
+function excludeAddress(key){
+  if(loadingAddress)return;
+  const entry=addressEntries().find(item=>item.key===key);
+  if(!entry)return;
+  closeLabelEditor();cancelDraft();pushH();
+  const removed=S.parcels.filter(p=>p.kind==='subject'&&(p.pnu||p.id)===key);
+  for(const parcel of removed)parcel.kind=parcel.siteRoad?'road':'normal';
+  const retained=S.parcels.filter(p=>p.kind==='subject');
+  S.buildings=S.buildings.filter(b=>{
+    const center=centroid(b.pts);
+    const wasOnAddress=b.sourcePnu===key||(!b.sourcePnu&&removed.some(p=>pip(center,p.pts)));
+    return !wasOnAddress||retained.some(p=>pip(center,p.pts));
+  });
+  S.addr=S.addr.split(' / ').filter(address=>address!==entry.address).join(' / ');
+  sel=null;renumberSubjects();syncSheetFields();syncProp();fitSubject();save();
+  toast('본건 주소 제외 · ↶로 복구');
+}
+function nextSym(){const used=new Set(S.buildings.map(b=>b.label).filter(Boolean));for(const k of KOR){const s='('+k+')';if(!used.has(s))return s;}return '';}
+function dseg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy;let t=L?((p.x-a.x)*dx+(p.y-a.y)*dy)/L:0;t=t<0?0:t>1?1:t;return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));}
+function centroid(poly){let x=0,y=0;for(const p of poly){x+=p.x;y+=p.y;}return{x:x/poly.length,y:y/poly.length};}
+
+async function lookupJibun(q){
+  q=(q||'').trim();if(!q)return;
+  if(!cfg.key){toast('⚙에서 브이월드 인증키를 입력하세요');openDrawer(true);return;}
+  const base='https://api.vworld.kr/req',dom=encodeURIComponent(JJ.origin);
+  const additive=!!(S.geo&&S.parcels.length);
+  if(!additive&&S.parcels.length){toast('기존 도면을 보관하려면 새 도면에서 조회하세요');return;}
+  toast(additive?'본건 추가 조회 중…':'필지 조회 중…');
+  const vsearch=cat=>jsonp(`${base}/search?service=search&request=search&version=2.0&crs=EPSG:4326&size=10&page=1&query=${encodeURIComponent(q)}&type=address&category=${cat}&format=json&domain=${dom}&key=${cfg.key}`);
+  const okResp=x=>x&&x.response&&x.response.status==='OK'&&x.response.result&&x.response.result.items&&x.response.result.items.length;
+  let s;try{s=await vsearch('parcel');if(!okResp(s))s=await vsearch('road');}
+  catch(e){toast('조회 실패 — 키·도메인 등록 확인');return;}
+  const rp=s&&s.response;
+  if(!okResp(s)){toast(rp&&rp.status==='NOT_FOUND'?'검색 결과 없음 — 지번/도로명 확인':'조회 실패('+(rp?rp.status:'무응답')+')');return;}
+  const it=rp.result.items[0],pnu=it.id,addr=(it.address&&it.address.parcel)||q;
+  if(!jibunFromPnu(pnu)){toast('지번을 확인할 수 없습니다. 도로명 대신 지번으로 검색하세요');return;}
+  let pf;try{pf=await jsonp(`${base}/data?service=data&version=2.0&request=getfeature&format=json&size=10&page=1&geometry=true&attribute=true&crs=EPSG:4326&data=LP_PA_CBND_BUBUN&attrfilter=${encodeURIComponent('pnu:=:'+pnu)}&domain=${dom}&key=${cfg.key}`);}
+  catch(e){toast('필지 조회 실패');return;}
+  const sfeat=pf&&pf.response&&pf.response.result&&pf.response.result.featureCollection&&pf.response.result.featureCollection.features;
+  if(!sfeat||!sfeat.length){toast('필지 geometry 없음 (레이어 권한 확인)');return;}
+  const shapes=sfeat.flatMap(f=>geomPolygons(f.geometry));
+  const srings=shapes.map(rings=>rings[0]);
+  if(!srings.length){toast('표시할 필지 외곽선이 없습니다');return;}
+  const refreshing=additive&&S.parcels.some(p=>p.kind==='subject'&&p.pnu===pnu);
+  if(refreshing&&!S.parcels.some(p=>p.kind==='road'&&p.pnu&&!p.holes)){
+    toast('이미 추가된 본건입니다');return true;
+  }
+  let o;
+  if(additive){o=S.geo;}
+  else{let cx=0,cy=0,n=0;for(const p0 of srings[0]){cx+=p0[0];cy+=p0[1];n++;}const lat0=cy/n,lng0=cx/n;o={lng0,lat0,mPerLat:111320,mPerLng:111320*Math.cos(lat0*Math.PI/180)};}
+  pushH();
+  const subjPolys=[];
+  if(!refreshing){
+    if(!additive){S.parcels=[];S.buildings=[];S.labels=[];S.pxPerM=1;S.addr=addr;$('#siteAddr').value=addr;S.geo=o;S.loaded=new Set();}
+    S.loaded=S.loaded||new Set();
+    if(additive&&!S.addr.split(' / ').includes(addr)){
+      S.addr=[S.addr,addr].filter(Boolean).join(' / ');$('#siteAddr').value=S.addr;
+    }
+    const subNum=jibunFromPnu(pnu);
+    const siteRoad=S.parcels.some(p=>p.pnu===pnu&&p.kind==='road')||
+      sfeat.some(f=>parseJibun(featProp(f,['jibun','지번'])||'').road);
+    S.parcels=S.parcels.filter(p=>p.pnu!==pnu);
+    shapes.forEach(rings=>{const geometry=worldParcel(rings,o);subjPolys.push(geometry);S.parcels.push({id:nid(),...geometry,closed:true,kind:'subject',jibun:subNum,pnu,address:addr,siteRoad,adj:true});});
+    S.loaded.add(pnu);renumberSubjects();render();fitSubject();save();
+  }
+  toast('주변 필지 조회 중…');
+  const bb=ringsBBox(srings);
+  const marginM=Math.max(20,Math.max((bb[2]-bb[0])*o.mPerLng,(bb[3]-bb[1])*o.mPerLat)*S.margin);
+  const dx=marginM/o.mPerLng,dy=marginM/o.mPerLat;
+  const box=[bb[0]-dx,bb[1]-dy,bb[2]+dx,bb[3]+dy];
+  let nearbyWarning='';
+  let cntP=0,cntR=0;
+  try{
+    let totalPages=1;
+    for(let page=1;page<=totalPages;page++){
+      const nb=await jsonp(`${base}/data?service=data&version=2.0&request=getfeature&format=json&size=400&page=${page}&geometry=true&attribute=true&crs=EPSG:4326&data=LP_PA_CBND_BUBUN&geomfilter=${encodeURIComponent('BOX('+box.join(',')+')')}&domain=${dom}&key=${cfg.key}`);
+      const response=nb?.response;
+      if(response?.status==='NOT_FOUND')break;
+      if(response?.status!=='OK')throw Error('parcel layer unavailable');
+      totalPages=Math.min(12,Math.max(1,Number(response.page?.total)||1));
+      if(Number(response.page?.total)>totalPages)nearbyWarning=' · 주변 일부만 조회됨';
+      const features=response.result?.featureCollection?.features||[];
+      for(const f of features){
+        const fpnu=String(featProp(f,['pnu'])||'');
+        const polygons=geomPolygons(f.geometry);
+        if(fpnu===pnu)continue;
+        if(fpnu&&S.loaded.has(fpnu)){
+          const legacy=S.parcels.filter(p=>p.pnu===fpnu&&p.kind==='road'&&!p.holes);
+          if(legacy.length){
+            const shapes=polygons.map(rings=>worldParcel(rings,o));
+            for(const parcel of legacy){
+              const match=shapes.find(shape=>sameRing(parcel.pts,shape.pts));
+              if(match)parcel.holes=match.holes;
+            }
+          }
+          continue;
+        }
+        const parsed=parseJibun(featProp(f,['jibun','지번'])||'');
+        for(const rings of polygons){
+          const geometry=worldParcel(rings,o);
+          const num=jibunFromPnu(fpnu)||parsed.num;
+          S.parcels.push({id:nid(),...geometry,closed:true,kind:parsed.road?'road':'normal',jibun:num,_num:num,pnu:fpnu});
+          if(parsed.road)cntR++;else cntP++;
+        }
+        if(fpnu&&polygons.length)S.loaded.add(fpnu);
+      }
+    }
+  }catch(e){nearbyWarning=' · 주변 조회 일부 실패';}
+  render();save();
+  if(refreshing){
+    toast('주변 도로 경계 다시 조회'+nearbyWarning);
+    return true;
+  }
+  // 본건 위 건물만 ((가)(나)…)
+  try{const b=await jsonp(`${base}/data?service=data&version=2.0&request=getfeature&format=json&size=80&page=1&geometry=true&attribute=true&crs=EPSG:4326&data=${encodeURIComponent(cfg.bld)}&geomfilter=${encodeURIComponent('BOX('+box.join(',')+')')}&domain=${dom}&key=${cfg.key}`);
+    if(!['OK','NOT_FOUND'].includes(b?.response?.status))throw Error('building layer unavailable');
+    const bf=b?.response?.result?.featureCollection?.features||[];
+    let c2=0;bf.forEach(f=>{const flr=+(featProp(f,['gro_flo_co','지상층수','grnd_flr','flr_cnt','층수','floor'])||0),bt=flr>=3?'f3':flr===2?'f2':'f1';
+      geomRings(f.geometry).forEach(r=>{const poly=ringToWorld(r,o);if(subjPolys.some(parcel=>insideParcel(centroid(poly),parcel))&&!S.buildings.some(item=>item.pts.length===poly.length&&item.pts.every((pt,i)=>pt.x===poly[i].x&&pt.y===poly[i].y))){S.buildings.push({id:nid(),pts:poly,closed:true,btype:bt,label:nextSym(),sourcePnu:pnu});c2++;}});});
+    render();fitSubject();save();
+    toast('주변 필지 '+cntP+' · 도로 '+cntR+' · 본건 건물 '+c2+nearbyWarning);
+  }catch(e){toast('본건 필지 불러옴 · 건물 조회 실패'+nearbyWarning);}
+  return true;
+}
+
+// ---------- styles ----------
+function pathPts(c,sp,close,append=false){if(!append)c.beginPath();sp.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));if(close)c.closePath();}
+function bboxSp(sp){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of sp){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);}return{x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2};}
+function hatch(c,sp,cross){c.save();pathPts(c,sp,true);c.clip();const b=bboxSp(sp);c.strokeStyle='#b84148';c.lineWidth=1;const st=8;
+  for(let x=b.x0-b.h;x<b.x1;x+=st){c.beginPath();c.moveTo(x,b.y1);c.lineTo(x+b.h,b.y0);c.stroke();}
+  if(cross)for(let x=b.x0-b.h;x<b.x1;x+=st){c.beginPath();c.moveTo(x,b.y0);c.lineTo(x+b.h,b.y1);c.stroke();}c.restore();}
+function drawParcel(c,tf,p,sel_){
+  pathPts(c,p.pts.map(q=>tf(q.x,q.y)),true);
+  for(const hole of p.holes||[])pathPts(c,hole.map(q=>tf(q.x,q.y)),true,true);
+  if(p.kind==='subject'){c.fillStyle='rgba(240,120,120,.45)';c.fill('evenodd');c.strokeStyle='#c62828';c.lineWidth=1.6;}
+  else if(p.kind==='road'){c.fillStyle='rgba(255,235,0,.85)';c.fill('evenodd');c.strokeStyle='#b89600';c.lineWidth=1;}
+  else{c.strokeStyle='#333';c.lineWidth=1;}
+  if(sel_){c.strokeStyle='#0b64d6';c.lineWidth=2.4;}
+  c.stroke();
+}
+function drawBuilding(c,sp,b,selected){
+  const type=b.btype;
+  const color=selected?'#0b64d6':'#b5242c';
+  c.save();
+  pathPts(c,sp,true);
+  if(type!=='outside'){c.fillStyle='#fff';c.fill();}
+  if(type==='f1'||type==='f2'||type==='f3')hatch(c,sp,type==='f2');
+  if(type==='f3'){
+    const box=bboxSp(sp),r=Math.max(2,Math.min(box.w,box.h)*.16);
+    const center=centroid(sp);
+    c.save();pathPts(c,sp,true);c.clip();
+    c.beginPath();c.arc(center.x,center.y,r,0,Math.PI*2);
+    c.fillStyle='#fff';c.fill();c.strokeStyle=color;c.lineWidth=1.4;c.stroke();c.restore();
+  }
+  pathPts(c,sp,true);
+  if(type==='outside')c.setLineDash([6,4]);
+  c.strokeStyle=color;c.lineWidth=selected?2.2:1.3;c.stroke();
+  c.restore();
+}
+function offsetLine(points,offset){
+  const unitNormal=(a,b)=>{
+    const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy)||1;
+    return {x:-dy/length,y:dx/length};
+  };
+  return points.map((p,i)=>{
+    const prev=i?unitNormal(points[i-1],p):unitNormal(p,points[i+1]);
+    const next=i<points.length-1?unitNormal(p,points[i+1]):prev;
+    const dot=prev.x*next.x+prev.y*next.y;
+    if(dot<-.65)return {x:p.x+next.x*offset,y:p.y+next.y*offset};
+    const factor=offset/(1+dot);
+    return {x:p.x+(prev.x+next.x)*factor,y:p.y+(prev.y+next.y)*factor};
+  });
+}
+function strokeBoundary(c,points,type,width){
+  const pts=points.filter((p,i)=>!i||Math.hypot(p.x-points[i-1].x,p.y-points[i-1].y)>.1);
+  if(pts.length<2)return;
+  c.save();
+  c.strokeStyle=type==='planroad'?'#c62828':type==='boundary'?'#333':'#555';
+  c.lineJoin='round';c.lineWidth=width;
+  if(type==='planroad'){
+    for(const offset of [-width*1.5,width*1.5]){
+      pathPts(c,offsetLine(pts,offset),false);c.stroke();
+    }
+  }else{
+    if(type==='zone')c.setLineDash([9,4,2,4]);
+    else c.lineWidth=1;
+    pathPts(c,pts,false);c.stroke();
+  }
+  c.restore();
+}
+function label(c,x,y,text,px,prefix,color='#000'){c.font='600 '+px+'px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';c.textAlign='center';c.textBaseline='middle';
+  const t=(prefix||'')+text;c.lineWidth=Math.min(3,px*.16);c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(t,x,y);c.fillStyle=color;c.fillText(t,x,y);}
+
+// paint committed geometry via transform tf(wx,wy)->{x,y}; fontPx for labels
+function paintScene(c,tf,fontPx,sheet,bnd){
+  // roads first
+  for(const p of S.parcels)if(p.kind==='road')drawParcel(c,tf,p,!sheet&&sel&&sel.id===p.id);
+  for(const p of S.parcels)if(p.kind==='normal')drawParcel(c,tf,p,!sheet&&sel&&sel.id===p.id);
+  for(const p of S.parcels)if(p.kind==='subject')drawParcel(c,tf,p,!sheet&&sel&&sel.id===p.id);
+  for(const b of S.buildings)drawBuilding(c,b.pts.map(q=>tf(q.x,q.y)),b,!sheet&&sel&&sel.id===b.id);
+  for(const line of S.lines){
+    strokeBoundary(c,line.pts.map(p=>tf(p.x,p.y)),line.lineType,sheet?1.8:1.7);
+  }
+  if(sheet){
+    drawPrintLabels(c,tf,fontPx,bnd);
+  }else{
+    for(const p of S.parcels){
+      if(p.kind==='road'||(p.kind!=='subject'&&!p.jibun&&!p._num))continue;
+      const box=bboxSp(p.pts.map(q=>tf(q.x,q.y)));
+      const subject=p.kind==='subject';
+      label(c,box.cx,subject?box.y0+box.h*0.2:box.cy,p.jibun||p._num||'',fontPx,subject?circled(p.snum)+' ':'');
+    }
+    for(const b of S.buildings){
+      if(!b.label)continue;
+      const box=bboxSp(b.pts.map(q=>tf(q.x,q.y)));
+      label(c,box.cx,box.cy,b.label,fontPx,'');
+    }
+  }
+  for(const L of S.labels){const s=tf(L.x,L.y);c.font='600 '+(L.size||fontPx)+'px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';c.textAlign='left';c.textBaseline='top';
+    const lines=(L.text||'').split('\n'),lh=(L.size||fontPx)*1.25;
+    lines.forEach((ln,i)=>{c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(ln,s.x,s.y+i*lh);c.fillStyle='#000';c.fillText(ln,s.x,s.y+i*lh);});}
+}
+
+function drawPrintLabels(c,tf,fontPx,bounds){
+  const occupied=[];
+  const project=item=>item.pts.map(p=>tf(p.x,p.y));
+  const buildingPaths=S.buildings.map(project);
+  const overlaps=(a,b)=>a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0;
+  const within=(rect,area)=>rect.x0>=area.x0&&rect.x1<=area.x1&&rect.y0>=area.y0&&rect.y1<=area.y1;
+  function visiblePolygon(polygon){
+    let result=polygon;
+    for(const distance of [p=>p.x-bounds.x0,p=>bounds.x1-p.x,p=>p.y-bounds.y0,p=>bounds.y1-p.y]){
+      const clipped=[];
+      for(let i=0;i<result.length;i++){
+        const a=result[i],b=result[(i+1)%result.length],da=distance(a),db=distance(b);
+        if(da>=0)clipped.push(a);
+        if((da>=0)!==(db>=0)){
+          const t=da/(da-db);
+          clipped.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+        }
+      }
+      result=clipped;
+    }
+    return result;
+  }
+  const parcelLabels=[];
+  function placeParcel(item,value){
+    if(!value)return;
+    const polygon=project(item),visible=visiblePolygon(polygon);
+    if(visible.length<3||polyAreaRaw(visible)<.001)return;
+    const box=bboxSp(visible),center={x:box.cx,y:box.cy};
+    const anchors=[center,centroid(visible)];
+    for(let row=1;row<10;row++){
+      for(let col=1;col<10;col++)anchors.push({x:box.x0+box.w*col/10,y:box.y0+box.h*row/10});
+    }
+    c.font='600 '+fontPx+'px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    const halfW=c.measureText(value).width/2+2,halfH=fontPx/2+2;
+    const clamp=(n,low,high)=>low<=high?Math.max(low,Math.min(high,n)):(low+high)/2;
+    let best=null,bestScore=Infinity;
+    const inside=anchors.filter(point=>pip(point,visible));
+    for(const point of inside.length?inside:[...visible,centroid(visible)]){
+      const x=clamp(point.x,bounds.x0+halfW,bounds.x1-halfW);
+      const y=clamp(point.y,bounds.y0+halfH,bounds.y1-halfH);
+      const rect={x0:x-halfW,x1:x+halfW,y0:y-halfH,y1:y+halfH};
+      const probes=[{x,y}];
+      for(const xx of [rect.x0,rect.x1])for(const yy of [rect.y0,rect.y1])probes.push({x:xx,y:yy});
+      const crossesBoundary=probes.some(p=>!pip(p,polygon));
+      const hitsBuilding=item.kind==='subject'&&buildingPaths.some(path=>probes.some(p=>pip(p,path)));
+      const score=Math.hypot(x-center.x,y-center.y)+
+        (crossesBoundary?300:0)+(hitsBuilding?200:0)+(occupied.some(other=>overlaps(rect,other))?1500:0);
+      if(score<bestScore){best={x,y,rect};bestScore=score;}
+    }
+    if(best){
+      occupied.push(best.rect);
+      parcelLabels.push({x:best.x,y:best.y,value,subject:item.kind==='subject'});
+    }
+  }
+  function placeBuilding(item,value,size){
+    if(!value)return;
+    const polygon=project(item);
+    const box=bboxSp(polygon);
+    const visible={x0:Math.max(box.x0,bounds.x0),x1:Math.min(box.x1,bounds.x1),
+      y0:Math.max(box.y0,bounds.y0),y1:Math.min(box.y1,bounds.y1)};
+    if(visible.x0>=visible.x1||visible.y0>=visible.y1)return;
+    const candidates=[{x:box.cx,y:box.cy},centroid(polygon)];
+    for(let y=1;y<10;y++){
+      for(let x=1;x<10;x++){
+        candidates.push({x:visible.x0+(visible.x1-visible.x0)*x/10,y:visible.y0+(visible.y1-visible.y0)*y/10});
+      }
+    }
+    const center={x:(visible.x0+visible.x1)/2,y:(visible.y0+visible.y1)/2};
+    const inside=candidates.filter(p=>pip(p,polygon)).sort((a,b)=>
+      Math.hypot(a.x-center.x,a.y-center.y)-Math.hypot(b.x-center.x,b.y-center.y));
+    for(let px=size;px>=7;px-=2){
+      c.font='600 '+px+'px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+      const halfW=c.measureText(value).width/2+2,halfH=px/2+2;
+      for(const point of inside){
+        const {x,y}=point;
+        const rect={x0:x-halfW,x1:x+halfW,y0:y-halfH,y1:y+halfH};
+        if(!within(rect,bounds)||occupied.some(other=>overlaps(rect,other)))continue;
+        const probes=[point];
+        for(const xx of [rect.x0,x,rect.x1])for(const yy of [rect.y0,y,rect.y1])probes.push({x:xx,y:yy});
+        if(!probes.every(p=>pip(p,polygon)))continue;
+        label(c,x,y,value,px,'');occupied.push(rect);
+        return;
+      }
+    }
+  }
+  for(const b of S.buildings)placeBuilding(b,b.label,fontPx);
+  for(const p of S.parcels.filter(p=>p.kind==='subject')){
+    const num=p.jibun||p._num;
+    placeParcel(p,circled(p.snum)+(num?' '+num:''));
+  }
+  for(const p of S.parcels.filter(p=>p.kind==='normal')){
+    placeParcel(p,p.jibun||p._num);
+  }
+  parcelLabels.sort((a,b)=>Number(a.subject)-Number(b.subject));
+  for(const entry of parcelLabels)label(c,entry.x,entry.y,entry.value,fontPx,'');
+}
+
+// ---------- live render ----------
+function render(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.scale(DPR,DPR);
+  // backgrounds
+  ctx.save();ctx.translate(S.view.tx,S.view.ty);ctx.scale(S.view.s,S.view.s);
+  for(const b of S.bg){if(!b.visible)continue;ctx.globalAlpha=b.opacity;try{ctx.drawImage(b.img,b.x,b.y,b.img.width*b.scale,b.img.height*b.scale);}catch(e){}}
+  ctx.globalAlpha=1;ctx.restore();
+  paintScene(ctx,toS,15);
+  if(draft?.pts.length){
+    const points=draft.pts.map(q=>toS(q.x,q.y));
+    const preview=draft.cursor?points.concat(toS(draft.cursor.x,draft.cursor.y)):points;
+    ctx.save();
+    if(isLineTool(draft.type))strokeBoundary(ctx,preview,draft.type,1.8);
+    else{
+      pathPts(ctx,preview,false);ctx.strokeStyle='#0b64d6';ctx.lineWidth=2;
+      ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([]);
+    }
+    for(const point of points){
+      ctx.beginPath();ctx.arc(point.x,point.y,3.5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+      ctx.strokeStyle=draft.type==='planroad'?'#c62828':'#0b64d6';ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // handles
+  if(tool==='select'&&sel?.pts){for(const it of [sel])for(const q of it.pts){const s=toS(q.x,q.y);ctx.beginPath();ctx.arc(s.x,s.y,4.5,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=(sel&&sel.id===it.id)?'#0b64d6':'#555';ctx.lineWidth=1.3;ctx.stroke();}}
+  ctx.setTransform(1,0,0,1,0,0);
+}
+
+// ---------- hit testing ----------
+function hitVertex(sx,sy){for(const it of sel?.pts?[sel]:[])for(let i=0;i<it.pts.length;i++){const s=toS(it.pts[i].x,it.pts[i].y);if(Math.hypot(s.x-sx,s.y-sy)<12)return{it,i};}return null;}
+function pip(pt,pts){let o=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const xi=pts[i].x,yi=pts[i].y,xj=pts[j].x,yj=pts[j].y;if(((yi>pt.y)!=(yj>pt.y))&&(pt.x<(xj-xi)*(pt.y-yi)/(yj-yi)+xi))o=!o;}return o;}
+function polyAreaRaw(pts){let a=0,n=pts.length;for(let i=0;i<n;i++){const j=(i+1)%n;a+=pts[i].x*pts[j].y-pts[j].x*pts[i].y;}return Math.abs(a/2);}
+function insideParcel(point,item){return pip(point,item.pts)&&!(item.holes||[]).some(ring=>pip(point,ring));}
+function hitItem(sx,sy){const w=toW(sx,sy);let best=null,bestA=1e18;for(const it of [...S.buildings,...S.parcels])if(it.closed&&insideParcel(w,it)){const a=polyAreaRaw(it.pts);if(a<bestA){bestA=a;best=it;}}return best;}
+function hitLabel(sx,sy){ctx.textBaseline='top';for(let k=S.labels.length-1;k>=0;k--){const L=S.labels[k],s=toS(L.x,L.y);ctx.font='600 '+(L.size||15)+'px sans-serif';const lines=(L.text||'').split('\n'),w=Math.max(...lines.map(l=>ctx.measureText(l).width),10),h=lines.length*(L.size||15)*1.25;if(sx>=s.x-4&&sx<=s.x+w+4&&sy>=s.y-4&&sy<=s.y+h+4)return L;}return null;}
+
+// ---------- pointer ----------
+let ptrs=new Map(),pinch=null;const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+  if(ptrs.size===2){if(draft)draft.pointer=null;pinch=startPinch();return;}const sx=e.offsetX,sy=e.offsetY;
+  if(tool==='pan'||bgMove){drag={mode:bgMove?'bg':'pan',x:sx,y:sy};return;}
+  if(tool==='label'){openLabelEditor(toW(sx,sy),hitLabel(sx,sy));return;}
+  if(tool==='road'&&!draft){const it0=hitItem(sx,sy);if(it0&&'kind' in it0){pushH();it0.kind=it0.kind==='road'?'normal':'road';sel=it0;render();save();syncProp();return;}}
+  if(['parcel','road','building','boundary','zone','planroad'].includes(tool)){
+    const w=toW(sx,sy),first=!draft;
+    if(first)draft={type:tool,pts:[w]};
+    draft.pointer={id:e.pointerId,first,x:sx,y:sy};
+    draft.cursor=w;
+    $('#drawActions').classList.remove('hide');render();return;
+  }
+  const v=hitVertex(sx,sy);if(v){sel=v.it;drag={mode:'vertex',it:v.it,i:v.i};render();syncProp();return;}
+  const L=hitLabel(sx,sy);if(L){sel=L;drag={mode:'label',L,ox:sx-toS(L.x,L.y).x,oy:sy-toS(L.x,L.y).y};$('#lblText').value=L.text;render();syncProp();return;}
+  const point={x:sx,y:sy};
+  const line=S.lines.find(item=>item.pts.slice(1).some((p,i)=>
+    dseg(point,toS(item.pts[i].x,item.pts[i].y),toS(p.x,p.y))<7));
+  const it=line||hitItem(sx,sy);if(it){sel=it;render();syncProp();return;}
+  sel=null;render();syncProp();});
+cv.addEventListener('pointermove',e=>{
+  const sx=e.offsetX,sy=e.offsetY;
+  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:sx,y:sy});
+  if(ptrs.size===2&&pinch){doPinch();return;}
+  if(draft&&!drag){
+    draft.cursor=toW(sx,sy);render();return;
+  }
+  if(!ptrs.has(e.pointerId)||!drag)return;
+  if(drag.mode==='pan'){S.view.tx+=sx-drag.x;S.view.ty+=sy-drag.y;drag.x=sx;drag.y=sy;render();return;}
+  if(drag.mode==='bg'){const b=S.bg.find(x=>x.id===S.activeBg);if(b){b.x+=(sx-drag.x)/S.view.s;b.y+=(sy-drag.y)/S.view.s;}drag.x=sx;drag.y=sy;render();return;}
+  if(drag.mode==='vertex'||drag.mode==='label'){
+    const vertex=drag.mode==='vertex';
+    const current=vertex?drag.it.pts[drag.i]:drag.L;
+    const w=vertex?toW(sx,sy):toW(sx-drag.ox,sy-drag.oy);
+    if(!drag.changed){
+      if(Math.hypot(w.x-current.x,w.y-current.y)*S.view.s<.5)return;
+      pushH();drag.changed=true;
+    }
+    if(vertex)drag.it.pts[drag.i]=w;
+    else{drag.L.x=w.x;drag.L.y=w.y;}
+    render();
+  }
+});
+function endP(e){
+  ptrs.delete(e.pointerId);
+  if(ptrs.size<2)pinch=null;
+  const pending=draft?.pointer;
+  if(pending?.id===e.pointerId){
+    draft.pointer=null;
+    if(e.type!=='pointercancel'&&(!pending.first||Math.hypot(e.offsetX-pending.x,e.offsetY-pending.y)>5)){
+      const first=toS(draft.pts[0].x,draft.pts[0].y);
+      if(!isLineTool(draft.type)&&draft.pts.length>2&&Math.hypot(first.x-e.offsetX,first.y-e.offsetY)<14){
+        finishDraft();
+      }else{
+        const w=toW(e.offsetX,e.offsetY),last=draft.pts.at(-1);
+        if(Math.hypot(w.x-last.x,w.y-last.y)*S.view.s>.5)draft.pts.push(w);
+      }
+    }
+    render();
+  }
+  if(drag){if(drag.changed)save();drag=null;}
+}
+cv.addEventListener('pointerup',endP);cv.addEventListener('pointercancel',endP);
+cv.addEventListener('pointerleave',()=>{
+  if(draft&&!draft.pointer){draft.cursor=null;render();}
+});
+function startPinch(){const p=[...ptrs.values()];return{d:dist(p[0],p[1]),cx:(p[0].x+p[1].x)/2,cy:(p[0].y+p[1].y)/2,s:S.view.s,tx:S.view.tx,ty:S.view.ty};}
+function doPinch(){const p=[...ptrs.values()];if(p.length<2)return;const d=dist(p[0],p[1]),k=d/pinch.d,ns=Math.max(.02,Math.min(60,pinch.s*k)),cx=(p[0].x+p[1].x)/2,cy=(p[0].y+p[1].y)/2,wx=(pinch.cx-pinch.tx)/pinch.s,wy=(pinch.cy-pinch.ty)/pinch.s;S.view.s=ns;S.view.tx=cx-wx*ns;S.view.ty=cy-wy*ns;render();}
+stage.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,w=toW(sx,sy),k=e.deltaY<0?1.12:1/1.12;S.view.s=Math.max(.02,Math.min(60,S.view.s*k));S.view.tx=sx-w.x*S.view.s;S.view.ty=sy-w.y*S.view.s;render();},{passive:false});
+
+// ---------- draft ----------
+const isLineTool=type=>type==='zone'||type==='planroad'||type==='boundary';
+function finishDraft(){
+  if(!draft)return;
+  const line=isLineTool(draft.type);
+  if(draft.pts.length<(line?2:3)){toast(line?'선에는 점이 두 개 이상 필요합니다':'도형에는 점이 세 개 이상 필요합니다');return;}
+  pushH();
+  const item={id:nid(),pts:draft.pts,closed:!line};
+  if(line){item.lineType=draft.type;S.lines.push(item);}
+  else if(draft.type==='building'){item.btype='excluded';item.label='';S.buildings.push(item);}
+  else{item.kind=draft.type==='road'?'road':'normal';item.jibun='';S.parcels.push(item);}
+  sel=item;cancelDraft();save();syncProp();
+}
+function cancelDraft(){draft=null;$('#drawActions').classList.add('hide');render();}
+$('#finishBtn').onclick=finishDraft;$('#cancelBtn').onclick=cancelDraft;
+document.addEventListener('keydown',e=>{
+  const target=e.target;
+  if(target?.matches?.('input,textarea,select')||target?.isContentEditable)return;
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){
+    e.preventDefault();undo();return;
+  }
+  if((e.key==='Delete'||e.key==='Backspace')&&sel&&!draft){
+    e.preventDefault();deleteSelection();return;
+  }
+  if(e.key==='Enter'&&draft){e.preventDefault();finishDraft();}
+  if(e.key==='Escape')cancelDraft();
+});
+
+// ---------- tools ----------
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{if(draft&&draft.pts.length>=(isLineTool(draft.type)?2:3))finishDraft();else if(draft)cancelDraft();
+  closeLabelEditor();tool=b.dataset.tool;bgMove=false;$('#bgMoveBtn').classList.remove('on');document.querySelectorAll('.tool').forEach(x=>x.setAttribute('aria-pressed',x===b));setHint();});
+function setHint(){const h=$('#hint'),m={select:'도형 눌러 선택→아래서 종류 지정 · 점 끌어 수정',pan:'끌어 이동 · 두 손가락 확대',parcel:'필지 외곽을 눌러 그리고 완료',road:'도로를 눌러 그리고 완료(노란색)',building:'건물 외곽을 눌러 그리고 완료',label:'지도에서 위치를 눌러 텍스트 입력',boundary:'검정선의 점을 찍고 완료',zone:'확인한 용도지역 경계의 점을 찍고 완료',planroad:'확인한 계획도로 경계의 점을 찍고 완료'};
+  if(m[tool]){h.textContent=m[tool];h.classList.remove('hide');}else h.classList.add('hide');}
+
+// ---------- property bar ----------
+function area_m2(it){if(!S.pxPerM)return null;let a=0,n=it.pts.length;for(let i=0;i<n;i++){const j=(i+1)%n;a+=it.pts[i].x*it.pts[j].y-it.pts[j].x*it.pts[i].y;}return Math.abs(a/2)/(S.pxPerM*S.pxPerM);}
+function syncProp(){const pb=$('#propbar');
+  if(!sel){pb.classList.remove('show');pb.replaceChildren();return;}
+  pb.classList.add('show');
+  if(!sel.pts||sel.lineType){
+    pb.textContent=!sel.pts?'라벨':sel.lineType==='zone'?'용도지역구분선':sel.lineType==='boundary'?'검정선':'계획도로선';
+    if(!sel.pts){
+      const edit=document.createElement('button');
+      edit.type='button';edit.textContent='텍스트 편집';
+      edit.onclick=()=>openLabelEditor(sel,sel);pb.appendChild(edit);
+    }
+  }else if('btype' in sel){const b=sel,A=area_m2(b);
+    pb.innerHTML='<span class="t">건물</span>'+
+      [['f1','1층'],['f2','2층'],['f3','3층↑'],['excluded','제외'],['outside','제시외']].map(([v,t])=>`<button data-bt="${v}" class="${b.btype===v?'on':''}">${t}</button>`).join('')+
+      '<select id="pbSym"><option value="">기호없음</option>'+KOR.split('').map(k=>`<option value="(${k})"${b.label==='('+k+')'?' selected':''}>(${k})</option>`).join('')+'</select>'+
+      (A!=null?`<span class="t">${A.toFixed(1)}㎡</span>`:'');
+    pb.querySelectorAll('[data-bt]').forEach(btn=>btn.onclick=()=>{pushH();b.btype=btn.dataset.bt;render();save();syncProp();});
+    const ss=$('#pbSym');if(ss)ss.onchange=e=>{pushH();b.label=e.target.value;render();save();};
+  }else{const p=sel,A=area_m2(p);
+    pb.innerHTML='<span class="t">필지</span>'+
+      [['subject','본건'],['road','도로'],['normal','일반']].map(([v,t])=>`<button data-k="${v}" class="${p.kind===v?'on':''}">${t}</button>`).join('')+
+      `<input id="pbJi" placeholder="지번" value="${(p.jibun||p._num||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">`+
+      (A!=null?`<span class="t">${A.toFixed(1)}㎡</span>`:'');
+    pb.querySelectorAll('[data-k]').forEach(btn=>btn.onclick=()=>{pushH();p.kind=btn.dataset.k;renumberSubjects();render();save();syncProp();});
+    const input=$('#pbJi');
+    let editing=false;
+    input.onblur=()=>{editing=false;};
+    input.oninput=e=>{
+      if(!editing){pushH();editing=true;}
+      p.jibun=e.target.value;p._num=e.target.value;render();save();
+    };
+  }
+  const remove=document.createElement('button');
+  remove.type='button';remove.className='delete-selection';remove.textContent='선택 삭제';
+  remove.onclick=deleteSelection;pb.appendChild(remove);
+}
+
+// ---------- zoom/fit ----------
+function zoomBy(k){const cx=cv.width/DPR/2,cy=cv.height/DPR/2,w=toW(cx,cy);S.view.s=Math.max(.02,Math.min(60,S.view.s*k));S.view.tx=cx-w.x*S.view.s;S.view.ty=cy-w.y*S.view.s;render();}
+$('#zin').onclick=()=>zoomBy(1.25);$('#zout').onclick=()=>zoomBy(1/1.25);$('#zfit').onclick=fit;
+function worldBBox(){const v=[...S.parcels,...S.buildings,...S.lines].flatMap(p=>p.pts);if(!v.length)return null;return{x0:Math.min(...v.map(p=>p.x)),y0:Math.min(...v.map(p=>p.y)),x1:Math.max(...v.map(p=>p.x)),y1:Math.max(...v.map(p=>p.y))};}
+function fitSubject(){const subs=S.parcels.filter(p=>p.kind==='subject');if(!subs.length){fit();return;}
+  const v=subs.flatMap(p=>p.pts),W=cv.width/DPR,H=cv.height/DPR;
+  const x0=Math.min(...v.map(p=>p.x)),y0=Math.min(...v.map(p=>p.y)),x1=Math.max(...v.map(p=>p.x)),y1=Math.max(...v.map(p=>p.y));
+  const sw=(x1-x0)||1,sh=(y1-y0)||1,sc=Math.min(W/sw,H/sh)*0.48;
+  S.view.s=sc;S.view.tx=W/2-((x0+x1)/2)*sc;S.view.ty=H/2-((y0+y1)/2)*sc;render();}
+function fit(){const W=cv.width/DPR,H=cv.height/DPR,bb=worldBBox();
+  if(!bb){const b=S.bg.find(x=>x.visible);if(b){const bw=b.img.width*b.scale,bh=b.img.height*b.scale,s=Math.min((W-60)/bw,(H-60)/bh);S.view.s=s;S.view.tx=(W-bw*s)/2-b.x*s;S.view.ty=(H-bh*s)/2-b.y*s;render();return;}S.view={s:1,tx:W/2,ty:H/2};render();return;}
+  let bw=bb.x1-bb.x0||1,bh=bb.y1-bb.y0||1;const s=Math.min((W-80)/bw,(H-100)/bh);S.view.s=s;S.view.tx=(W-bw*s)/2-bb.x0*s;S.view.ty=(H-bh*s)/2-bb.y0*s;render();}
+
+// ---------- backgrounds ----------
+// 위성사진 오버레이 (브이월드 항공영상 WMTS, 화면 확인용)
+function ll2tile(lon,lat,z){const n=2**z;return{x:(lon+180)/360*n,y:(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n};}
+function tile2ll(x,y,z){const n=2**z;return{lon:x/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI};}
+function loadSatellite(){
+  if(!S.geo){toast('먼저 지번을 불러오세요');return;}if(!cfg.key){toast('인증키 필요');return;}
+  const bbw=worldBBox();if(!bbw){toast('표시할 영역이 없어요');return;}
+  const o=S.geo,w2ll=(wx,wy)=>({lon:o.lng0+wx/o.mPerLng,lat:o.lat0-wy/o.mPerLat});
+  const a=w2ll(bbw.x0,bbw.y0),b=w2ll(bbw.x1,bbw.y1);
+  const lonMin=Math.min(a.lon,b.lon),lonMax=Math.max(a.lon,b.lon),latMin=Math.min(a.lat,b.lat),latMax=Math.max(a.lat,b.lat);
+  let z=19;for(;z>=12;z--){const q0=ll2tile(lonMin,latMax,z),q1=ll2tile(lonMax,latMin,z);if((Math.floor(q1.x)-Math.floor(q0.x)+1)*(Math.floor(q1.y)-Math.floor(q0.y)+1)<=42)break;}
+  const q0=ll2tile(lonMin,latMax,z),q1=ll2tile(lonMax,latMin,z),xMin=Math.floor(q0.x),xMax=Math.floor(q1.x),yMin=Math.floor(q0.y),yMax=Math.floor(q1.y);
+  const cols=xMax-xMin+1,rows=yMax-yMin+1,off=document.createElement('canvas');off.width=cols*256;off.height=rows*256;
+  const octx=off.getContext('2d');octx.fillStyle='#e3e3e3';octx.fillRect(0,0,off.width,off.height);
+  const nw=tile2ll(xMin,yMin,z),se=tile2ll(xMax+1,yMax+1,z);
+  const bgE={id:'__sat',name:'위성사진',img:off,x:(nw.lon-o.lng0)*o.mPerLng,y:-(nw.lat-o.lat0)*o.mPerLat,scale:((se.lon-nw.lon)*o.mPerLng)/off.width,opacity:1,visible:true};
+  S.bg=S.bg.filter(x=>x.id!=='__sat');S.bg.unshift(bgE);renderBg();
+  let done=0,ok=0,total=cols*rows;
+  for(let ty=yMin;ty<=yMax;ty++)for(let tx=xMin;tx<=xMax;tx++){const img=new Image();
+    img.onload=((px,py)=>()=>{octx.drawImage(img,px*256,py*256,256,256);render();ok++;if(++done>=total)toast(ok?'위성 로드 완료 — 빈 필지 눌러 도로로 칠하세요':'위성 로드 실패(키·도메인 확인)');})(tx-xMin,ty-yMin);
+    img.onerror=(()=>()=>{if(++done>=total)toast(ok?'위성 일부 로드':'위성 로드 실패(키·도메인 확인)');})();
+    img.src=`https://api.vworld.kr/req/wmts/1.0.0/${cfg.key}/Satellite/${z}/${ty}/${tx}.jpeg`;}
+  $('#satTop').classList.add('primary');toast('위성 불러오는 중…');
+}
+function satOff(){S.bg=S.bg.filter(x=>x.id!=='__sat');renderBg();render();$('#satTop').classList.remove('primary');}
+function toggleSat(){if(S.bg.some(x=>x.id==='__sat'))satOff();else loadSatellite();}
+$('#satTop').onclick=toggleSat;
+$('#bgFile').onchange=e=>{const fs=[...e.target.files];let ld=0;fs.forEach(f=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{S.bg.push({id:nid(),name:f.name,img,x:0,y:0,scale:1,opacity:1,visible:true});S.activeBg=S.bg[S.bg.length-1].id;renderBg();if(++ld===fs.length&&!S.parcels.length)fit();render();};img.onerror=()=>toast('이미지 열기 실패: '+f.name);img.src=u;});e.target.value='';};
+function renderBg(){const el=$('#bgList');el.innerHTML='';S.bg.forEach(b=>{const d=document.createElement('div');d.className='bgitem'+(b.id===S.activeBg?' active':'');
+  const eye=document.createElement('button');eye.textContent=b.visible?'👁':'🚫';eye.onclick=ev=>{ev.stopPropagation();b.visible=!b.visible;renderBg();render();};
+  const nm=document.createElement('div');nm.className='nm';nm.textContent=b.name;
+  const del=document.createElement('button');del.textContent='✕';del.onclick=ev=>{ev.stopPropagation();S.bg=S.bg.filter(x=>x!==b);if(S.activeBg===b.id)S.activeBg=S.bg[0]?.id||null;renderBg();render();};
+  d.append(eye,nm,del);d.onclick=()=>{S.activeBg=b.id;renderBg();syncBg();};el.append(d);});syncBg();}
+function syncBg(){const b=S.bg.find(x=>x.id===S.activeBg);$('#bgAdjustRow').style.display=b?'flex':'none';$('#bgScaleRow').style.display=(b&&bgMove)?'flex':'none';if(b){$('#bgOpacity').value=Math.round(b.opacity*100);$('#bgScale').value=Math.round(b.scale*100);$('#bgScaleVal').textContent=Math.round(b.scale*100)+'%';}}
+$('#bgOpacity').oninput=e=>{const b=S.bg.find(x=>x.id===S.activeBg);if(b){b.opacity=e.target.value/100;render();}};
+$('#bgMoveBtn').onclick=e=>{bgMove=!bgMove;e.target.classList.toggle('on',bgMove);if(bgMove){tool='select';document.querySelectorAll('.tool').forEach(x=>x.setAttribute('aria-pressed','false'));toast('배경 끌어 이동');}syncBg();};
+$('#bgScale').oninput=e=>{const b=S.bg.find(x=>x.id===S.activeBg);if(b){const c={x:b.x+b.img.width*b.scale/2,y:b.y+b.img.height*b.scale/2};b.scale=e.target.value/100;b.x=c.x-b.img.width*b.scale/2;b.y=c.y-b.img.height*b.scale/2;$('#bgScaleVal').textContent=e.target.value+'%';render();}};
+
+let editingLabel=null;
+function openLabelEditor(point,item=null){
+  const form=$('#labelEditor'),input=$('#labelInput'),screen=toS(point.x,point.y);
+  editingLabel={x:point.x,y:point.y,item};
+  form.hidden=false;
+  form.style.left=Math.max(8,Math.min(stage.clientWidth-form.offsetWidth-8,screen.x))+'px';
+  form.style.top=Math.max(8,Math.min(stage.clientHeight-form.offsetHeight-8,screen.y))+'px';
+  input.value=item?.text||'';
+  input.style.fontSize=(item?.size||Number($('#lblSize').value)||15)+'px';
+  input.focus();
+}
+function closeLabelEditor(){
+  editingLabel=null;$('#labelEditor').hidden=true;
+}
+$('#labelCancel').onclick=closeLabelEditor;
+$('#labelEditor').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();closeLabelEditor();}
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();e.currentTarget.requestSubmit();}
+});
+$('#labelEditor').addEventListener('submit',e=>{
+  e.preventDefault();
+  const text=$('#labelInput').value.trim();
+  if(!editingLabel||!text){closeLabelEditor();return;}
+  const {x,y,item}=editingLabel;
+  if(item&&item.text===text){closeLabelEditor();return;}
+  pushH();
+  if(item){item.text=text;sel=item;}
+  else{
+    sel={id:nid(),x,y,text,size:Number($('#lblSize').value)||15};
+    S.labels.push(sel);
+  }
+  closeLabelEditor();render();save();syncProp();
+});
+
+// ---------- labels/delete ----------
+$('#lblApply').onclick=()=>{if(sel&&sel.text!==undefined){pushH();sel.text=$('#lblText').value;sel.size=+$('#lblSize').value;render();save();}else toast('라벨을 먼저 선택');};
+function deleteSelection(){
+  if(loadingAddress)return;
+  if(!sel){toast('삭제할 대상 선택');return;}
+  const subjectKey=sel.kind==='subject'?sel.pnu||sel.id:null;
+  const address=addressEntries().find(entry=>entry.key===subjectKey)?.address;
+  pushH();closeLabelEditor();
+  for(const key of ['parcels','buildings','labels','lines']){
+    S[key]=S[key].filter(item=>item!==sel);
+  }
+  S.loaded=new Set(S.parcels.map(p=>p.pnu).filter(Boolean));
+  if(address&&!addressEntries().some(entry=>entry.key===subjectKey)){
+    S.addr=S.addr.split(' / ').filter(value=>value!==address).join(' / ');
+    syncSheetFields();
+  }
+  renumberSubjects();sel=null;render();save();syncProp();
+  toast('선택한 대상 삭제 · ↶로 복구');
+}
+$('#delBtn').onclick=deleteSelection;
+function clearAll(){if(loadingAddress)return;pushH();closeLabelEditor();cancelDraft();S.parcels=[];S.buildings=[];S.labels=[];S.lines=[];S.addr='';S.pageNo='';$('#jibun').value='';setAddressForm(true);syncSheetFields();S.geo=null;S.loaded=new Set();satOff();sel=null;render();save();syncProp();toast('전체 지움 (↶로 복구 가능)');}
+$('#clearBtn').onclick=clearAll;$('#clearTop').onclick=clearAll;
+$('#undoBtn').onclick=undo;
+
+// ---------- drawer/cfg ----------
+function openDrawer(o){$('#drawer').classList.toggle('open',o);$('#backdrop').classList.toggle('show',o);}
+$('#menuBtn').onclick=()=>openDrawer(!$('#drawer').classList.contains('open'));$('#backdrop').onclick=()=>openDrawer(false);
+$('#vwKey').value=cfg.key;$('#bldLayer').value=cfg.bld;
+$('#saveKey').onclick=()=>{cfg.key=$('#vwKey').value.trim();cfg.bld=$('#bldLayer').value.trim()||'LT_C_SPBD';saveCfg();toast('저장됨');};
+$('#siteAddr').value=S.addr;$('#pageNo').value=S.pageNo;$('#margin').value=S.margin;
+$('#subFrac').value=Math.round((S.subFrac||0.45)*100);
+$('#siteAddr').oninput=e=>{S.addr=e.target.value;save();};
+$('#pageNo').oninput=e=>{S.pageNo=e.target.value;save();};
+$('#margin').oninput=e=>{S.margin=+e.target.value||0.7;save();};
+$('#subFrac').oninput=e=>{S.subFrac=Math.max(0.15,Math.min(.92,(+e.target.value||45)/100));save();};
+function setAddressForm(open,focus=false){
+  $('#searchForm').hidden=!open;
+  $('#addAddress').setAttribute('aria-expanded',String(open));
+  if(open&&focus)$('#jibun').focus();
+}
+$('#addAddress').onclick=()=>setAddressForm(true,true);
+$('#jibun').addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!loadingAddress){e.preventDefault();setAddressForm(false);$('#addAddress').focus();}
+});
+$('#searchForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const field=$('#jibun'),address=field.value.trim();
+  if(loadingAddress||!address)return;
+  const button=e.currentTarget.querySelector('button');
+  loadingAddress=true;button.disabled=true;renderTabs();
+  try{
+    if(await lookupJibun(address)){
+      field.value='';setAddressForm(false);
+    }
+  }catch(error){toast('조회 중 오류가 발생했습니다');}
+  finally{loadingAddress=false;button.disabled=false;renderTabs();}
+});
+
+// ---------- 지적도 양식 (sheet) ----------
+function sheetNorthSym(c,x,y,r){
+  c.save();c.translate(x,y);c.fillStyle='#111';
+  c.textAlign='center';c.textBaseline='bottom';
+  c.font='bold '+Math.round(r*.75)+'px sans-serif';c.fillText('N',0,-r*.85);
+  pathPts(c,[{x:0,y:-r*.75},{x:r*.42,y:r*.68},{x:0,y:r*.33},{x:-r*.42,y:r*.68}],true);
+  c.fill();c.restore();
+}
+function renderSheet(c,W,H){
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const M=Math.round(W*20/210);
+  c.fillStyle='#111';c.textAlign='center';c.textBaseline='alphabetic';
+  c.font='700 51px "Malgun Gothic",sans-serif';
+  const title='지　 적　 도';
+  const titleMetrics=c.measureText(title);
+  const titleY=M+(titleMetrics.actualBoundingBoxAscent||44);
+  const titleWidth=titleMetrics.width;
+  c.fillText(title,W/2,titleY);
+  c.strokeStyle='#222';c.lineWidth=1.6;c.beginPath();
+  c.moveTo((W-titleWidth)/2,titleY+8);c.lineTo((W+titleWidth)/2,titleY+8);c.stroke();
+  c.textBaseline='middle';
+
+  const boxW=W-2*M;
+  const addressY=titleY+46,addressH=52,labelW=Math.round(boxW*.12);
+  c.fillStyle='#e9edf5';c.fillRect(M,addressY,labelW,addressH);
+  c.strokeStyle='#555';c.lineWidth=1.6;c.strokeRect(M,addressY,boxW,addressH);
+  c.beginPath();c.moveTo(M+labelW,addressY);c.lineTo(M+labelW,addressY+addressH);c.stroke();
+  c.fillStyle='#111';c.font='700 25px "Malgun Gothic",sans-serif';
+  c.textAlign='center';c.fillText('소 재 지',M+labelW/2,addressY+addressH/2);
+  c.textAlign='left';c.font='24px "Malgun Gothic",sans-serif';
+  const parts=S.addr.split(' / ').filter(Boolean);
+  const address=parts.length>2?parts[0]+' 외 '+(parts.length-1)+'필지':S.addr;
+  if(address)c.fillText(address,M+labelW+17,addressY+addressH/2,boxW-labelW-34);
+
+  const legendY=H-M-LEGEND_HEIGHT;
+  const boxY=addressY+addressH+20,boxH=legendY-boxY-20;
+  c.strokeRect(M,boxY,boxW,boxH);
+  const mapW=boxW*.79,mapH=boxH*.75;
+  drawMapFrame(c,M+(boxW-mapW)/2,boxY+(boxH-mapH)/2,mapW,mapH,21,Math.min(.9,(S.subFrac+.07)/.79));
+  sheetNorthSym(c,M+50,boxY+81,43);
+  if(S.pageNo){
+    c.textAlign='right';c.fillStyle='#555';c.textBaseline='middle';
+    c.font='300 36px "Malgun Gothic",sans-serif';c.fillText(S.pageNo,W-M-14,titleY);
+  }
+  drawLegend(c,M,legendY,boxW,LEGEND_HEIGHT);
+}
+function swatch(c,type,x,y,w,h){
+  if(type==='land'){c.fillStyle='rgba(240,120,120,.6)';c.fillRect(x,y,w,h);c.strokeStyle='#c62828';c.strokeRect(x,y,w,h);}
+  else if(type==='road'){c.fillStyle='rgba(255,235,0,.9)';c.fillRect(x,y,w,h);c.strokeStyle='#b89600';c.strokeRect(x,y,w,h);}
+  else if(type==='planroad'||type==='zone'){
+    strokeBoundary(c,[{x,y:y+h/2},{x:x+w,y:y+h/2}],type,1.5);
+  }else{
+    const sp=[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
+    drawBuilding(c,sp,{btype:type==='excl'?'excluded':type},false);
+  }
+}
+const LEGEND_ITEMS=[['land','평가대상토지'],['zone','용도지역구분선'],['f3','평가건물3층이상'],
+  ['road','도로선'],['f1','평가건물1층'],['excl','평가제외건물'],
+  ['planroad','계획도로선'],['f2','평가건물2층'],['outside','제시외건물']];
+const LEGEND_HEIGHT=193;
+function drawLegend(c,x,y,w,h){
+  const items=LEGEND_ITEMS;
+  c.strokeStyle='#555';c.lineWidth=1.6;c.strokeRect(x,y,w,h);
+  const lw=Math.round(w*0.09);c.beginPath();c.moveTo(x+lw,y);c.lineTo(x+lw,y+h);c.stroke();
+  c.fillStyle='#111';c.textAlign='center';c.textBaseline='middle';c.font='bold 27px "Malgun Gothic",sans-serif';
+  c.fillText('범 례',x+lw/2,y+h/2);
+  const gx=x+lw,gw=w-lw,cols=3,rows=Math.ceil(items.length/3),cw=gw/cols,rh=h/rows;
+  c.font='23px "Malgun Gothic",sans-serif';c.textAlign='left';
+  for(let i=0;i<items.length;i++){const col=i%cols,row=Math.floor(i/cols);const cx0=gx+col*cw,cy0=y+row*rh;
+    const sw=Math.round(cw*0.22),sh=Math.round(rh*0.5),sx=cx0+Math.round(cw*0.06),sy=cy0+rh/2-sh/2;
+    c.save();swatch(c,items[i][0],sx,sy,sw,sh);c.restore();
+    c.fillStyle='#111';c.textBaseline='middle';c.fillText(items[i][1],sx+sw+Math.round(cw*0.05),cy0+rh/2,cw-sw-Math.round(cw*.15));}
+}
+function focusBounds(){
+  const subjects=S.parcels.filter(p=>p.kind==='subject');
+  return subjects.length?bboxSp(subjects.flatMap(p=>p.pts)):worldBBox();
+}
+function drawMapFrame(c,x,y,w,h,fontPx,fraction){
+  const box=focusBounds();
+  if(!box){
+    c.fillStyle='#777';c.textAlign='center';c.textBaseline='middle';
+    c.font=fontPx+'px "Malgun Gothic",sans-serif';
+    c.fillText('지번을 불러오거나 도형을 그리세요',x+w/2,y+h/2);
+    return;
+  }
+  const scale=Math.min(w/Math.max(1,box.x1-box.x0),h/Math.max(1,box.y1-box.y0))*Math.min(.92,fraction);
+  const cx=(box.x0+box.x1)/2,cy=(box.y0+box.y1)/2;
+  const tf=(wx,wy)=>({x:x+w/2+(wx-cx)*scale,y:y+h/2+(wy-cy)*scale});
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+  paintScene(c,tf,fontPx,true,{x0:x+2,y0:y+2,x1:x+w-2,y1:y+h-2});
+  c.restore();
+}
+const PAGE_WIDTH=1240,PAGE_HEIGHT=1754,PDF_DPI=400;
+function sheetCanvas(width,height){
+  const canvas=document.createElement('canvas');
+  canvas.width=width;canvas.height=height;
+  const c=canvas.getContext('2d',{alpha:false});
+  c.scale(width/PAGE_WIDTH,height/PAGE_HEIGHT);
+  renderSheet(c,PAGE_WIDTH,PAGE_HEIGHT);
+  return canvas;
+}
+function openSheet(){
+  const host=$('#modalHost');host.replaceChildren();
+  const preview=sheetCanvas(PAGE_WIDTH,PAGE_HEIGHT);
+  preview.style.cssText='display:block;width:100%;height:auto;max-height:74vh;object-fit:contain';
+  preview.setAttribute('aria-label','A4 지적도 미리보기');
+  host.appendChild(preview);
+  $('#modal').classList.add('open');
+}
+async function encodePdf(canvas){
+  const {width,height}=canvas;
+  const rgba=canvas.getContext('2d').getImageData(0,0,width,height).data;
+  const pixels=new Uint8Array(width*height*3);
+  for(let p=0,i=0;p<pixels.length;p+=3,i+=4){
+    pixels[p]=rgba[i];pixels[p+1]=rgba[i+1];pixels[p+2]=rgba[i+2];
+  }
+  const compressed=await new Response(new Blob([pixels]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer();
+  const encoder=new TextEncoder(),chunks=[],offsets=[0];
+  let position=0;
+  function append(data){
+    const bytes=typeof data==='string'?encoder.encode(data):new Uint8Array(data);
+    chunks.push(bytes);position+=bytes.length;
+  }
+  function object(id,body,stream){
+    offsets[id]=position;append(id+' 0 obj\n'+body+'\n');
+    if(stream){append('stream\n');append(stream);append('\nendstream\n');}
+    append('endobj\n');
+  }
+  const w=(210/25.4*72).toFixed(5),h=(297/25.4*72).toFixed(5);
+  const content=encoder.encode('q '+w+' 0 0 '+h+' 0 0 cm /Map Do Q');
+  append('%PDF-1.4\n');
+  append(new Uint8Array([37,226,227,207,211,10]));
+  object(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  object(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  object(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+w+' '+h+
+    '] /Resources << /XObject << /Map 4 0 R >> >> /Contents 5 0 R >>');
+  object(4,'<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+
+    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length '+compressed.byteLength+' >>',compressed);
+  object(5,'<< /Length '+content.length+' >>',content);
+  const xref=position;
+  append('xref\n0 6\n0000000000 65535 f \n');
+  for(let id=1;id<=5;id++)append(String(offsets[id]).padStart(10,'0')+' 00000 n \n');
+  append('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  return new Blob(chunks,{type:'application/pdf'});
+}
+async function downloadPdf(){
+  const buttons=[$('#exportBtn'),$('#dlBtn')];
+  if(buttons[0].disabled)return;
+  buttons.forEach(button=>button.disabled=true);
+  const suffix=S.addr.split(' / ')[0]||'도면 '+(activeSheet+1);
+  try{
+    if(document.fonts)await document.fonts.ready;
+    const canvas=sheetCanvas(Math.round(210/25.4*PDF_DPI),Math.round(297/25.4*PDF_DPI));
+    const pdf=await encodePdf(canvas);
+    const url=URL.createObjectURL(pdf),link=document.createElement('a');
+    link.href=url;link.download='지적도_'+suffix.replace(/[\\/:*?"<>|]/g,'_')+'.pdf';
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);toast('A4 PDF 저장됨');
+  }catch(error){toast('PDF 저장에 실패했습니다');}
+  finally{buttons.forEach(button=>button.disabled=false);}
+}
+$('#sheetBtn').onclick=openSheet;
+$('#exportBtn').onclick=downloadPdf;
+$('#modalClose').onclick=()=>$('#modal').classList.remove('open');
+$('#dlBtn').onclick=downloadPdf;
+
+// ---------- toast ----------
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400);}
+
+// ---------- 작성기 연동: 지적도 칸에 넣을 그림 ----------
+/* 한글 지적도 쪽의 그림 칸(가로 TW-3000 × 세로 53000)과 같은 비율로, 지도·방위표·범례만 그린다 */
+const FRAME_RATIO=53000/45190;
+function renderFrame(c,W,H){
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const pad=18,legendY=H-pad-LEGEND_HEIGHT,boxX=pad,boxY=pad,boxW=W-2*pad,boxH=legendY-boxY-20;
+  c.strokeStyle='#555';c.lineWidth=1.6;c.strokeRect(boxX,boxY,boxW,boxH);
+  const mapW=boxW*.84,mapH=boxH*.84;
+  drawMapFrame(c,boxX+(boxW-mapW)/2,boxY+(boxH-mapH)/2,mapW,mapH,21,Math.min(.9,(S.subFrac+.07)/.79));
+  sheetNorthSym(c,boxX+50,boxY+81,43);
+  drawLegend(c,boxX,legendY,boxW,LEGEND_HEIGHT);
+}
+function frameDataURL(px=1800){
+  const W=PAGE_WIDTH,H=Math.round(PAGE_WIDTH*FRAME_RATIO),canvas=document.createElement('canvas');
+  canvas.width=px;canvas.height=Math.round(px*FRAME_RATIO);
+  const c=canvas.getContext('2d',{alpha:false});c.scale(canvas.width/W,canvas.height/H);renderFrame(c,W,H);
+  return{url:canvas.toDataURL('image/jpeg',0.92),w:canvas.width,h:canvas.height,addr:S.addr};
+}
+JJ.exportCurrent=()=>{sheets[activeSheet]=capture();return focusBounds()?frameDataURL():null};
+JJ.exportAll=()=>{
+  const keep=activeSheet,out=[];sheets[activeSheet]=capture();
+  for(let i=0;i<sheets.length;i++){restore(sheets[i]);if(focusBounds())out.push(frameDataURL())}
+  restore(sheets[keep]);render();return out};
+JJ.sheetCount=()=>sheets.length;
+async function loadAll(list){
+  if(loadingAddress||!list.length)return;
+  if(!cfg.key){toast('작성기 ① 단계에 브이월드 인증키를 넣어 주세요');openDrawer(true);return;}
+  if(S.parcels.length&&!S.geo){toast('새 도면에서 불러오세요');return;}
+  loadingAddress=true;renderTabs();$('#fillParcels').disabled=true;
+  let ok=0;
+  try{
+    for(const a of list){
+      if(S.parcels.some(p=>p.kind==='subject'&&p.address===a))continue;
+      toast(a+' 불러오는 중…');
+      try{if(await lookupJibun(a))ok++;}catch(e){}
+    }
+  }finally{loadingAddress=false;$('#fillParcels').disabled=false;renderTabs();}
+  setAddressForm(!addressEntries().length);
+  toast(`본건 필지 ${ok}개를 불러왔습니다`);
+}
+$('#fillParcels').onclick=()=>loadAll(JJ.addrs);
+/* 작성기가 부르는 시작 함수: 접수번호별 도면, 인증키, 본건 주소 */
+JJ.init=o=>{
+  if(o.key){cfg.key=o.key;$('#vwKey').value=o.key;}
+  docKey='landjj.sheets:'+(o.no||'_');
+  JJ.addrs=o.addrs||[];
+  $('#fillParcels').hidden=!JJ.addrs.length;
+  $('#fillParcels').textContent=JJ.addrs.length>1?`본건 필지 ${JJ.addrs.length}개 불러오기`:'본건 필지 불러오기';
+  load();renderBg();resize();setHint();
+  if(S.parcels.some(p=>p.kind==='subject'))fitSubject();else if(S.parcels.length)fit();
+  if(!S.parcels.length&&JJ.addrs.length&&cfg.key&&o.auto)loadAll(JJ.addrs);
+};
+
+// ---------- demo (verification) ----------
+function demo(){const o={lng0:127,lat0:37.5,mPerLat:111320,mPerLng:111320*Math.cos(37.5*Math.PI/180)};S.geo=o;S.pxPerM=1;S.addr='서울특별시 송파구 석촌동 210-8';
+  S.parcels=[
+    {id:nid(),pts:[{x:-44,y:-6},{x:50,y:-9},{x:51,y:2},{x:-44,y:5}],closed:true,kind:'road',jibun:'',adj:true},
+    {id:nid(),pts:[{x:-24,y:6},{x:-8,y:5},{x:-7,y:40},{x:-26,y:42}],closed:true,kind:'normal',jibun:'210-7',adj:true},
+    {id:nid(),pts:[{x:28,y:5},{x:46,y:4},{x:47,y:40},{x:30,y:42}],closed:true,kind:'normal',jibun:'210-23',adj:true},
+    {id:nid(),pts:[{x:-7,y:6},{x:9,y:5},{x:10,y:40},{x:-6,y:41}],closed:true,kind:'subject',jibun:'210-8'},
+    {id:nid(),pts:[{x:11,y:5},{x:27,y:5},{x:28,y:41},{x:11,y:41}],closed:true,kind:'subject',jibun:'210-9'}];
+  renumberSubjects();
+  S.buildings=[
+    {id:nid(),pts:[{x:-3,y:13},{x:6,y:13},{x:6,y:30},{x:-3,y:30}],closed:true,btype:'f1',label:'(가)'},
+    {id:nid(),pts:[{x:15,y:13},{x:24,y:13},{x:24,y:32},{x:15,y:32}],closed:true,btype:'f3',label:'(나)'}];
+  render();fit();}
+if(location.hash.includes("demo"))setTimeout(demo,200);
+
+// ---------- init ----------
+S.view={s:1,tx:(cv.width/DPR/2)||300,ty:(cv.height/DPR/2)||300};resize();setHint();
+if(window.parent===window)JJ.init({});
+}
+<\/script>
+</body>
+</html>
+</script>
 
 <div class="shell" id="shell">
 <main class="main">
@@ -376,7 +1632,8 @@ a.b{text-decoration:none;display:inline-flex;align-items:center}
     <div class="slot" data-slot="wide" tabindex="0"><div class="slh"><b>광역 위치도</b><span><button class="b s sm" data-pick="wide">파일 선택</button> <button class="x" data-clr="wide" aria-label="지우기">×</button></span></div><div class="ph" id="ph_wide">클릭 후 Ctrl+V</div></div>
     <div class="slot" data-slot="near" tabindex="0"><div class="slh"><b>상세 위치도</b><span><button class="b s sm" data-pick="near">파일 선택</button> <button class="x" data-clr="near" aria-label="지우기">×</button></span></div><div class="ph" id="ph_near">클릭 후 Ctrl+V</div></div>
    </div>
-   <div class="slh" style="margin:16px 0 8px"><b>지적도 <span class="hint">· 한 쪽에 1장씩</span></b><button class="b s sm" id="jjAdd">+ 지적도 추가</button></div>
+   <div class="slh" style="margin:16px 0 8px"><b>지적도 <span class="hint">· 한 쪽에 1장씩</span></b><span><button class="b sm" id="jjDraw">지적도 그리기 (브이월드)</button> <button class="b s sm" id="jjAdd">+ 지적도 파일 추가</button></span></div>
+   <div class="hint" style="margin:-4px 0 8px">「지적도 그리기」를 누르면 토지 표의 본건 지번으로 필지·인접 필지·도로·건물을 불러와 범례가 들어간 지적도를 그립니다. 그린 도면을 「넣기」하면 아래 목록과 한글 지적도 쪽에 들어갑니다.</div>
    <div class="photos" id="jjList" tabindex="0" data-empty="지적도를 추가하거나 여기를 클릭한 뒤 Ctrl+V"></div>
    <div class="slh" style="margin:16px 0 8px"><b>사진 <span class="hint">· 한 쪽에 2장씩</span></b><button class="b s sm" id="phAdd">+ 사진 추가</button></div>
    <div class="photos" id="photoList" tabindex="0"></div>
@@ -1485,6 +2742,27 @@ $('imgCard').addEventListener('paste',async e=>{const files=[...(e.clipboardData
 
 window.__land={S,calc,caseCalc,TB};
 blank();listSaved();
+
+/* ===== 지적도 그리기 (건물개황도 편집기, 별도 창 안에서 실행) ===== */
+let jjReady=false,jjWin=null;
+function jjAddrs(){return S.parcels.filter(p=>String(p.jibun||'').trim()).map(p=>[String(p.sido||'').trim(),String(p.jibun).trim()].filter(Boolean).join(' '))}
+function jjKey(){let k='';try{k=localStorage.getItem('exactc_vwkey')||''}catch(e){}return(k||($('vwKey')&&$('vwKey').value)||'').trim()}
+function jjInit(){if(!jjWin||!jjWin.JJ)return;jjWin.JJ.init({key:jjKey(),no:fv('no'),addrs:jjAddrs(),auto:true});
+ $('jjMsg').textContent=jjKey()?'':'① 단계 「주소로 토지·건물 정보 불러오기」에 브이월드 인증키를 먼저 넣어 주세요.'}
+$('jjDraw').onclick=()=>{$('jjOv').hidden=false;document.body.style.overflow='hidden';
+ const fr=$('jjFrame');
+ if(!jjReady){fr.onload=()=>{jjReady=true;jjWin=fr.contentWindow;jjInit()};fr.srcdoc=$('jjSrc').textContent.replace(/<\\\/script>/g,'</'+'script>')}
+ else jjInit()};
+function jjClose(){$('jjOv').hidden=true;document.body.style.overflow=''}
+$('jjX').onclick=jjClose;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('jjOv').hidden)jjClose()});
+$('jjPut').onclick=()=>{if(!jjWin)return;const im=jjWin.JJ.exportCurrent();
+ if(!im){$('jjMsg').textContent='그려진 도면이 없습니다. 본건 필지를 먼저 불러오세요.';return}
+ IMG.jj.push(im);drawImgs();$('jjMsg').textContent=`지적도 ${IMG.jj.length}번째 쪽으로 넣었습니다.`};
+$('jjPutAll').onclick=()=>{if(!jjWin)return;const L=jjWin.JJ.exportAll();
+ if(!L.length){$('jjMsg').textContent='그려진 도면이 없습니다.';return}
+ L.forEach(im=>IMG.jj.push(im));drawImgs();$('jjMsg').textContent=`도면 ${L.length}장을 지적도로 넣었습니다 (모두 ${IMG.jj.length}쪽).`};
+
 }
 </script>
 <script>
