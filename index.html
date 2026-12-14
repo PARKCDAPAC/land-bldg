@@ -2092,7 +2092,9 @@ $('mL').onclick=e=>{const i=e.target.dataset.m;if(i!=null){S.memo.splice(+i,1);d
 const KEY='exactl:';
 const LISTS=['parcels','blds','floors','stds','cases','lvls'];
 function snapshot(){const f={};Q('[data-k]').forEach(e=>f[e.dataset.k]=e.type==='checkbox'?e.checked:e.value);const o={f,edits:S.edits,memo:S.memo.filter(m=>!m.img),t:Date.now()};LISTS.forEach(k=>o[k]=S[k]);return o}
-function save(){const n=fv('no');if(!n)return;try{localStorage.setItem(KEY+n,JSON.stringify(snapshot()))}catch(e){}listSaved()}
+/* 자동 저장 표시: 감정서 번호가 들어가면 고칠 때마다 저장되고, 번호 칸 아래에 마지막 저장 시각을 보여 줌 */
+function asMark(n,ok){let m=document.getElementById('asMsg');const no=document.querySelector('[data-k="no"]');if(!m&&no){m=document.createElement('div');m.id='asMsg';m.setAttribute('role','status');m.style.cssText='font-size:12px;color:#6b7280;margin-top:4px';(no.parentElement||no).appendChild(m)}if(!m)return;const z=v=>String(v).padStart(2,'0'),d=new Date();m.textContent=ok?`자동 저장 ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())} (${n})`:'자동 저장 실패: 브라우저 저장 공간을 확인하세요'}
+function save(){const n=fv('no');if(!n)return;let ok=1;try{localStorage.setItem(KEY+n,JSON.stringify(snapshot()))}catch(e){ok=0}asMark(n,ok);listSaved()}
 function listSaved(){let ks=[];try{ks=Object.keys(localStorage).filter(k=>k.startsWith(KEY))}catch(e){}
  $('svb').textContent=`저장된 건 (${ks.length})`;
  $('savedList').innerHTML=ks.length?ks.map(k=>{let o={};try{o=JSON.parse(localStorage.getItem(k))}catch(e){}const p=(o.parcels||[])[0]||{};return`<div class="bar"><button class="b s" data-ld="${esc(k)}" style="text-align:left;flex:1">${esc(k.slice(KEY.length))} · ${esc([p.sido,p.jibun].filter(Boolean).join(' ')||'소재지 없음')}${(o.parcels||[]).length>1?` 외 ${(o.parcels||[]).length-1}필지`:''}</button><button class="x" data-rm="${esc(k)}" aria-label="삭제">삭제</button></div>`}).join(''):'<div class="hint">저장된 건이 없습니다. ② 접수개요에서 접수번호를 입력하면 자동 저장됩니다.</div>'}
