@@ -1,0 +1,74 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1227/b03_acquisition_tax_title.jpg" alt="주택 취득세 계산기" style="max-width:100%"></p>
+<p>집을 살 때 내는 <b>취득세</b>는 집값 구간, 취득 후 주택 수, 조정대상지역 여부, 전용면적에 따라 크게 달라져요. 아래 계산기에 조건을 넣으면 취득세와 지방교육세, 농어촌특별세를 합친 금액을 바로 볼 수 있어요.</p>
+
+<h2>주택 취득세 계산기 (유상 매매)</h2>
+<div style="border:2px solid #23375f;border-radius:12px;padding:16px;max-width:580px;background:#f6f8fc">
+<p><label>매매가 (만 원) <input type="number" id="atAmt" min="0" placeholder="예: 70000 (7억)" style="width:170px"></label></p>
+<p><label>취득 후 세대 주택 수
+<select id="atCnt"><option value="1">1주택</option><option value="2">2주택</option><option value="3">3주택</option><option value="4">4주택 이상</option></select></label></p>
+<p><label><input type="checkbox" id="atAdj"> 조정대상지역에 있는 주택</label><br>
+<label><input type="checkbox" id="atTmp"> 일시적 2주택(종전 주택 처분 예정)</label><br>
+<label><input type="checkbox" id="atBig"> 전용면적 85㎡ 초과</label></p>
+<p><button type="button" id="atBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="atOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">개인의 주택 유상 매매 기준이에요. 생애최초 감면·법인·증여·상속은 반영하지 않았어요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('atBtn'); if(!b) return;
+ function won(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+ b.addEventListener('click',function(){
+  var a=parseFloat(document.getElementById('atAmt').value||'0')*10000, n=parseInt(document.getElementById('atCnt').value,10);
+  var adj=document.getElementById('atAdj').checked, tmp=document.getElementById('atTmp').checked, big=document.getElementById('atBig').checked;
+  var o=document.getElementById('atOut'); if(!(a>0)){o.textContent='매매가를 입력해 주세요.';return;}
+  var heavy=0;
+  if(adj){ if(n===2&&!tmp) heavy=8; else if(n>=3) heavy=12; }
+  else { if(n===3) heavy=8; else if(n>=4) heavy=12; }
+  var rate, edu, farm;
+  if(heavy){ rate=heavy; edu=0.4; farm=big?(heavy===8?0.6:1.0):0; }
+  else {
+   if(a<=6e8) rate=1; else if(a<=9e8) rate=Math.round((a*2/3e8-3)*10000)/10000; else rate=3;
+   edu=rate*0.1; farm=big?0.2:0;
+  }
+  var t1=a*rate/100, t2=a*edu/100, t3=a*farm/100;
+  o.innerHTML='적용 취득세율 <b>'+rate.toFixed(rate%1?2:0)+'%</b>'+(heavy?' (다주택 중과)':'')+
+   '<br>취득세 '+won(t1)+'<br>지방교육세 '+won(t2)+'<br>농어촌특별세 '+won(t3)+
+   '<br><b>합계 약 '+won(t1+t2+t3)+'</b> (실효세율 '+((t1+t2+t3)/a*100).toFixed(2)+'%)';
+ });
+})();
+</script>
+
+<h2>1. 1주택(일반) 취득세율은 어떻게 되나요?</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>매매가</th><th>취득세</th><th>지방교육세</th><th>농특세(85㎡ 초과)</th></tr></thead><tbody>
+<tr><td>6억 원 이하</td><td>1%</td><td>0.1%</td><td>0.2%</td></tr>
+<tr><td>6억 초과~9억 이하</td><td>(가액×2/3억 − 3)% = 1.01~2.99%</td><td>취득세율의 10%</td><td>0.2%</td></tr>
+<tr><td>9억 원 초과</td><td>3%</td><td>0.3%</td><td>0.2%</td></tr>
+</tbody></table>
+<p>6~9억 구간은 가격에 따라 세율이 조금씩 올라가요. 예를 들어 7억이면 약 1.67%, 8억이면 약 2.33%예요.</p>
+
+<h2>2. 다주택자는 얼마나 무거워지나요?</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>취득 후 주택 수</th><th>조정대상지역</th><th>비조정지역</th></tr></thead><tbody>
+<tr><td>1주택</td><td>1~3%</td><td>1~3%</td></tr>
+<tr><td>2주택</td><td>8% (일시적 2주택은 1~3%)</td><td>1~3%</td></tr>
+<tr><td>3주택</td><td>12%</td><td>8%</td></tr>
+<tr><td>4주택 이상</td><td>12%</td><td>12%</td></tr>
+</tbody></table>
+<p>중과세율(8%·12%)에는 지방교육세 0.4%가 붙고, 85㎡를 넘으면 농특세가 8%에 0.6%, 12%에 1.0% 더해져요.</p>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1227/b03_acquisition_tax_summary.jpg" alt="주택 취득세율 핵심" style="max-width:100%"></p>
+
+<h2>3. 실제 금액 예시</h2>
+<ul>
+<li><b>1주택, 5억, 84㎡</b>: 취득세 500만 + 지방교육세 50만 = <b>550만 원</b></li>
+<li><b>1주택, 8억, 84㎡</b>: 세율 약 2.33% → 취득세 약 1,867만 + 지방교육세 약 187만 = <b>약 2,053만 원</b></li>
+<li><b>1주택, 10억, 102㎡</b>: 3% 300만×10 = 3,000만 + 교육세 300만 + 농특세 200만 = <b>3,500만 원</b></li>
+<li><b>조정지역 2주택, 8억, 84㎡</b>: 8% 6,400만 + 교육세 320만 = <b>6,720만 원</b></li>
+</ul>
+
+<h2>4. 언제까지 내야 하나요?</h2>
+<p>매매는 <b>잔금일(취득일)부터 60일 이내</b>에 신고·납부해요. 위택스에서 직접 하거나 법무사에게 맡겨요. 늦으면 무신고 가산세(20%, 부정은 40%)와 납부지연 가산세가 붙어요.</p>
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 생애최초로 집을 사면?</b><br>본인과 배우자가 집을 가진 적이 없고, 실거주 목적으로 12억 원 이하 주택을 사면 생애최초 감면을 신청할 수 있어요(현행 2028년 말까지). 감면 한도와 추징 요건이 있으니 위택스·관할 구청에서 확인하세요.</p>
+<p><b>Q. 분양권·입주권도 주택 수에 들어가나요?</b><br>2020년 8월 12일 이후 취득한 분양권·입주권은 주택 수에 포함돼요. 계산 전에 세대 전체 주택 수를 꼭 확인하세요.</p>
+<p style="font-size:13px;color:#666">※ 지방세법 제11조·제13조의2, 행정안전부 기준을 정리한 자료(부동산R114, 삼일PwC 등)를 바탕으로 작성했어요. 실제 세액은 위택스 모의계산이나 관할 시·군·구청에서 확인하세요.</p>
