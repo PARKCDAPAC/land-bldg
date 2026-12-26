@@ -1,0 +1,85 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1226/b01_brokerage_fee_title.jpg" alt="부동산 중개보수 복비 계산기" style="max-width:100%"></p>
+<p>집을 사고팔거나 전·월세 계약을 하면 공인중개사에게 <b>중개보수(복비)</b>를 내요. 금액은 <b>거래금액 × 상한요율</b>로 정해지고, 낮은 금액 구간은 <b>한도액</b>을 넘을 수 없어요. 아래 계산기에 금액만 넣으면 법정 상한 중개보수를 바로 볼 수 있어요.</p>
+
+<h2>중개보수 계산기 (주택)</h2>
+<div style="border:2px solid #1d3c5a;border-radius:12px;padding:16px;max-width:560px;background:#f7fafc">
+<p><b>거래 종류</b><br>
+<label><input type="radio" name="bkType" value="sale" checked> 매매·교환</label>
+<label style="margin-left:10px"><input type="radio" name="bkType" value="jeonse"> 전세</label>
+<label style="margin-left:10px"><input type="radio" name="bkType" value="wolse"> 월세</label></p>
+<p><label>매매가 또는 보증금 (만 원) <input type="number" id="bkAmt" min="0" placeholder="예: 50000 (5억)" style="width:180px"></label></p>
+<p id="bkRentRow" style="display:none"><label>월세 (만 원) <input type="number" id="bkRent" min="0" placeholder="예: 80" style="width:120px"></label></p>
+<p><label><input type="checkbox" id="bkVat"> 부가세 10% 포함해서 보기</label></p>
+<p><button type="button" id="bkBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="bkOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">주택 기준 법정 상한액이에요. 실제 금액은 이 범위 안에서 중개사와 협의해 정해요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ function won(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+ var SALE=[[5e7,0.006,250000],[2e8,0.005,800000],[9e8,0.004,0],[12e8,0.005,0],[15e8,0.006,0],[Infinity,0.007,0]];
+ var RENT=[[5e7,0.005,200000],[1e8,0.004,300000],[6e8,0.003,0],[12e8,0.004,0],[15e8,0.005,0],[Infinity,0.006,0]];
+ function fee(amount,table){for(var i=0;i<table.length;i++){if(amount<table[i][0]){var f=amount*table[i][1];if(table[i][2]&&f>table[i][2])f=table[i][2];return {fee:f,rate:table[i][1],cap:table[i][2]};}}}
+ function type(){var r=document.querySelectorAll('input[name=bkType]');for(var i=0;i<r.length;i++)if(r[i].checked)return r[i].value;}
+ var radios=document.querySelectorAll('input[name=bkType]');
+ for(var i=0;i<radios.length;i++)radios[i].addEventListener('change',function(){document.getElementById('bkRentRow').style.display=type()==='wolse'?'block':'none';});
+ var btn=document.getElementById('bkBtn'); if(!btn) return;
+ btn.addEventListener('click',function(){
+  var t=type(), amt=parseFloat(document.getElementById('bkAmt').value||'0')*10000, rent=parseFloat(document.getElementById('bkRent').value||'0')*10000;
+  var out=document.getElementById('bkOut');
+  if(!(amt>0)&&!(t==='wolse'&&rent>0)){out.textContent='금액을 입력해 주세요.';return;}
+  var base=amt, note='';
+  if(t==='wolse'){base=amt+rent*100; note='거래금액 = 보증금 + 월세×100 = '+won(base);
+   if(base<5e7){base=amt+rent*70; note='보증금 + 월세×100이 5천만 원 미만이라 월세×70 적용 → 거래금액 '+won(base);}}
+  var r=fee(base,t==='sale'?SALE:RENT);
+  var f=r.fee, vat=document.getElementById('bkVat').checked;
+  out.innerHTML=(note?note+'<br>':'')+'상한요율 '+(r.rate*100).toFixed(1)+'%'+(r.cap?' (한도 '+won(r.cap)+')':'')+'<br><b>최대 중개보수: '+won(f)+'</b>'+(vat?'<br>부가세 포함: <b>'+won(f*1.1)+'</b>':'');
+ });
+})();
+</script>
+
+<h2>주택 매매 상한요율표</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>거래금액</th><th>상한요율</th><th>한도액</th></tr></thead><tbody>
+<tr><td>5천만 원 미만</td><td>0.6%</td><td>25만 원</td></tr>
+<tr><td>5천만~2억 원 미만</td><td>0.5%</td><td>80만 원</td></tr>
+<tr><td>2억~9억 원 미만</td><td>0.4%</td><td>없음</td></tr>
+<tr><td>9억~12억 원 미만</td><td>0.5%</td><td>없음</td></tr>
+<tr><td>12억~15억 원 미만</td><td>0.6%</td><td>없음</td></tr>
+<tr><td>15억 원 이상</td><td>0.7%</td><td>없음</td></tr>
+</tbody></table>
+
+<h2>주택 임대차(전세·월세) 상한요율표</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>거래금액</th><th>상한요율</th><th>한도액</th></tr></thead><tbody>
+<tr><td>5천만 원 미만</td><td>0.5%</td><td>20만 원</td></tr>
+<tr><td>5천만~1억 원 미만</td><td>0.4%</td><td>30만 원</td></tr>
+<tr><td>1억~6억 원 미만</td><td>0.3%</td><td>없음</td></tr>
+<tr><td>6억~12억 원 미만</td><td>0.4%</td><td>없음</td></tr>
+<tr><td>12억~15억 원 미만</td><td>0.5%</td><td>없음</td></tr>
+<tr><td>15억 원 이상</td><td>0.6%</td><td>없음</td></tr>
+</tbody></table>
+<p>2021년 10월 19일 개정된 기준이에요. 시·도 조례로 정하는 주택 중개보수는 대부분 이 표와 같아요.</p>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1226/b01_brokerage_fee_summary.jpg" alt="주택 중개보수 핵심 정리" style="max-width:100%"></p>
+
+<h2>계산 예시</h2>
+<ul>
+<li><b>매매 5억 원</b>: 5억 × 0.4% = <b>200만 원</b></li>
+<li><b>매매 1억 5천만 원</b>: 1.5억 × 0.5% = 75만 원 (한도 80만 원 안) → <b>75만 원</b></li>
+<li><b>전세 3억 원</b>: 3억 × 0.3% = <b>90만 원</b></li>
+<li><b>월세 보증금 1천만 원 + 월 50만 원</b>: 1천만 + 50만×100 = 6천만 원 → 6천만 × 0.4% = 24만 원 (한도 30만 원 안) → <b>24만 원</b></li>
+<li><b>월세 보증금 500만 원 + 월 30만 원</b>: 500만 + 30만×100 = 3,500만 원(5천만 미만) → 500만 + 30만×70 = 2,600만 원 → × 0.5% = <b>13만 원</b></li>
+</ul>
+
+<h2>오피스텔·토지·상가는 다르게 계산해요</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>대상</th><th>상한요율</th></tr></thead><tbody>
+<tr><td>오피스텔(전용 85㎡ 이하, 부엌·화장실 등 요건 충족) 매매</td><td>0.5%</td></tr>
+<tr><td>위 오피스텔 임대차</td><td>0.4%</td></tr>
+<tr><td>그 밖의 오피스텔·토지·상가 등</td><td>0.9% 이내 협의</td></tr>
+</tbody></table>
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 표에 나온 금액을 꼭 다 내야 하나요?</b><br>아니에요. 표는 '상한'이에요. 이 안에서 중개사와 협의해 정하고, 계약 전에 금액을 미리 정해 두는 게 좋아요.</p>
+<p><b>Q. 부가세는 따로 내나요?</b><br>중개사무소가 일반과세자라면 중개보수의 10%를 부가세로 더 낼 수 있어요. 간이과세자는 세율이 달라요. 계약 전에 확인하세요.</p>
+<p><b>Q. 중개보수는 언제 내나요?</b><br>보통 잔금일에 내요. 지급 시기는 중개사와 약정으로 정할 수 있고, 약정이 없으면 거래대금 지급이 끝난 날이에요.</p>
+
+<p style="font-size:13px;color:#666">※ 공인중개사법 시행규칙(별표1)과 찾기쉬운 생활법령정보 안내를 바탕으로 정리했어요. 지역 조례나 개정 여부는 계약 전 해당 시·군·구청에서 한 번 더 확인하세요.</p>
