@@ -1,0 +1,103 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229/b07_jongbu_tax_title.jpg" alt="2027 종합부동산세 계산기, 1세대 1주택 실거주와 비거주 비교" style="max-width:100%"></p>
+<p>2027년 종합부동산세는 1세대 1주택이면 <b>공시가격 14억 원을 넘을 때</b>만 내요. 넘었을 때 빼 주는 금액은 직접 살면 14억 원, 살지 않으면 12억 원이에요. 아래 계산기에 공시가격과 나이, 거주·보유기간을 넣으면 2026년 기준과 2027년 기준을 나란히 볼 수 있어요.</p>
+
+<h2>종합부동산세 계산기 2027 (1세대 1주택, 단독명의)</h2>
+<div style="border:2px solid #1f3f6e;border-radius:12px;padding:16px;max-width:580px;background:#f3f7fc">
+<p><label>주택 공시가격 (만 원) <input type="number" id="jtAmt" min="0" placeholder="예: 200000 (20억)" style="width:170px;padding:5px;font-size:15px"></label></p>
+<p><label><input type="checkbox" id="jtLive" checked> 이 집에 직접 살고 있어요 (실거주)</label></p>
+<p><label>나이 <select id="jtAge" style="padding:5px;font-size:15px"><option value="0">60세 미만</option><option value="0.2">60세 이상 65세 미만</option><option value="0.3">65세 이상 70세 미만</option><option value="0.4">70세 이상</option></select></label></p>
+<p><label>보유기간 <select id="jtOwn" style="padding:5px;font-size:15px"><option value="0">5년 미만</option><option value="5">5년 이상 10년 미만</option><option value="10">10년 이상 15년 미만</option><option value="15">15년 이상</option></select></label></p>
+<p><label>실제로 산 기간 <select id="jtRes" style="padding:5px;font-size:15px"><option value="0">5년 미만</option><option value="5">5년 이상 10년 미만</option><option value="10">10년 이상 15년 미만</option><option value="15">15년 이상</option></select></label></p>
+<p><button type="button" id="jtBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="jtOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">2027년 공정시장가액비율은 법정 하한인 70%, 재산세 비율은 2026년과 같은 45%로 가정했어요. 세부담상한은 반영하지 않은 추정치예요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('jtBtn'); if(!b) return;
+ function el(i){return document.getElementById(i);}
+ function won(v){return (Math.floor(Math.max(0,v)/10+1e-6)*10).toLocaleString('ko-KR')+'원';}
+ function gross(x,r){var c=[3e8,6e8,12e8,25e8,50e8,94e8,Infinity],p=0,t=0;for(var i=0;i<7&&x>p;i++){t+=(Math.min(x,c[i])-p)*r[i];p=c[i];}return t;}
+ function calc(P,thr,D,f,r,cr,cap){
+  if(P<=thr) return {zero:true};
+  var base=(P-D)*f,g=gross(base,r),pt=base*0.45*0.004,n=Math.max(0,g-pt),c=Math.min(n*Math.min(cr,0.8),cap),t=n-c;
+  return {base:base,g:g,pt:pt,c:c,t:t,rural:t*0.2,tot:t*1.2};
+ }
+ function run(P,live,age,res,own){
+  var a=calc(P,12e8,12e8,0.6,[.005,.007,.01,.013,.015,.02,.027],age+(own>=15?.5:own>=10?.4:own>=5?.2:0),Infinity);
+  var q=Math.max(res>=15?.5:res>=10?.4:res>=5?.2:0,own>=15?.25:own>=10?.2:own>=5?.1:0);
+  var n=calc(P,14e8,live?14e8:12e8,0.7,[.005,.007,.013,.015,.02,.027,.035],age+q,8e6);
+  return [a,n];
+ }
+ window.jtRun=run;
+ function show(t,x){return '<p style="margin:10px 0 2px"><b>'+t+'</b></p>'+(x.zero?'과세 대상이 아니에요 → <b>0원</b>':'과세표준 '+won(x.base)+'<br>세율 적용 세액 '+won(x.g)+'<br>재산세 중복분 − '+won(x.pt)+'<br>고령·기간 세액공제 − '+won(x.c)+'<br>종부세 '+won(x.t)+' + 농어촌특별세 '+won(x.rural)+'<br><b>합계 약 '+won(x.tot)+'</b>');}
+ b.addEventListener('click',function(){
+  var P=parseFloat(el('jtAmt').value||'0')*10000,o=el('jtOut');
+  if(!(P>0)){o.textContent='공시가격을 입력해 주세요.';return;}
+  var own=+el('jtOwn').value,res=+el('jtRes').value;
+  if(res>own){o.textContent='거주기간이 보유기간보다 길어요. 이 집을 산 뒤에 산 기간만 골라 주세요.';return;}
+  var v=run(P,el('jtLive').checked,+el('jtAge').value,res,own),d=(v[1].tot||0)-(v[0].tot||0);
+  o.innerHTML=show('2026년 (지난 12월에 낸 기준)',v[0])+show('2027년 (비율 70% 가정)',v[1])+'<p>차이: <b>'+(Math.abs(d)<10?'같아요':won(Math.abs(d))+(d>0?' 늘어요':' 줄어요'))+'</b></p>';
+ });
+})();
+</script>
+
+<h2>1. 2026년과 2027년, 무엇이 달라지나요?</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>항목</th><th>2026년</th><th>2027년</th></tr></thead><tbody>
+<tr><td>세금을 내는 기준 (공시가격)</td><td>12억 원 초과</td><td>14억 원 초과 (거주와 무관)</td></tr>
+<tr><td>기본공제: 실거주</td><td>12억 원</td><td>14억 원</td></tr>
+<tr><td>기본공제: 비거주</td><td>12억 원</td><td>12억 원</td></tr>
+<tr><td>공정시장가액비율</td><td>60%</td><td>법정 하한 70%</td></tr>
+<tr><td>기간 세액공제</td><td>보유기간 기준 20~50%</td><td>거주기간 20~50%, 보유기간 10~25% 중 큰 쪽</td></tr>
+<tr><td>세액공제 금액 한도</td><td>없음</td><td>800만 원</td></tr>
+</tbody></table>
+<p>근거는 2026년 12월 22일 공포된 종합부동산세법(법률 제22153호)이에요. 2026년 12월에 낸 종부세는 예전 기준이고, 새 기준은 2027년 6월 1일 소유자부터 적용돼요.</p>
+
+<h2>2. 공시가격별 종부세 비교</h2>
+<p>나이·기간 세액공제가 없는 경우이고, 농어촌특별세 20%를 더한 금액이에요.</p>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>공시가격</th><th>2026년</th><th>2027년 실거주</th><th>2027년 비거주</th></tr></thead><tbody>
+<tr><td>13억</td><td>약 23만 원</td><td>0원</td><td>0원</td></tr>
+<tr><td>15억</td><td>약 69만 원</td><td>약 27만 원</td><td>약 81만 원</td></tr>
+<tr><td>20억</td><td>약 228만 원</td><td>약 190만 원</td><td>약 277만 원</td></tr>
+<tr><td>25억</td><td>약 480만 원</td><td>약 531만 원</td><td>약 719만 원</td></tr>
+<tr><td>30억</td><td>약 775만 원</td><td>약 1,001만 원</td><td>약 1,204만 원</td></tr>
+</tbody></table>
+<p>20억 원대 초반까지는 실거주자의 세금이 줄지만, 25억 원에서는 실거주여도 늘어요. 공제가 2억 원 커진 효과보다 비율(60→70%)과 세율이 오른 효과가 커지기 때문이에요.</p>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229/b07_jongbu_tax_summary.jpg" alt="2027 종부세 핵심: 과세 기준 14억, 실거주 공제 14억, 비거주 공제 12억, 비율 하한 70%" style="max-width:100%"></p>
+
+<h2>3. 세율과 계산 순서</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>과세표준</th><th>2026년</th><th>2027년</th></tr></thead><tbody>
+<tr><td>3억 원 이하</td><td>0.5%</td><td>0.5%</td></tr>
+<tr><td>3억 초과~6억 이하</td><td>0.7%</td><td>0.7%</td></tr>
+<tr><td>6억 초과~12억 이하</td><td>1.0%</td><td>1.3%</td></tr>
+<tr><td>12억 초과~25억 이하</td><td>1.3%</td><td>1.5%</td></tr>
+<tr><td>25억 초과~50억 이하</td><td>1.5%</td><td>2.0%</td></tr>
+<tr><td>50억 초과~94억 이하</td><td>2.0%</td><td>2.7%</td></tr>
+<tr><td>94억 초과</td><td>2.7%</td><td>3.5%</td></tr>
+</tbody></table>
+<p>2주택 이하 개인의 세율이에요. 구간마다 해당하는 부분에만 그 세율을 곱해요.</p>
+<ol>
+<li>(공시가격 − 기본공제) × 공정시장가액비율 = 과세표준</li>
+<li>과세표준에 구간별 세율을 곱해요.</li>
+<li>같은 금액에 이미 매긴 재산세만큼 빼요.</li>
+<li>나이 공제와 기간 공제를 빼요. 둘을 합쳐 80%까지예요.</li>
+<li>농어촌특별세 20%를 더해요.</li>
+</ol>
+<p><b>예시</b>: 공시가격 20억 원에 실거주하면 (20억 − 14억) × 70% = 과세표준 4억2,000만 원, 세율 적용 세액은 234만 원이에요. 재산세 중복분 75만6,000원을 빼고 농어촌특별세를 더하면 약 190만 원이에요.</p>
+
+<h2>4. 나이와 거주기간에 따른 세액공제</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>나이</th><th>공제율</th><th>실제로 산 기간</th><th>공제율</th><th>보유만 한 기간 (2027년)</th><th>공제율</th></tr></thead><tbody>
+<tr><td>60세 이상</td><td>20%</td><td>5년 이상</td><td>20%</td><td>5년 이상</td><td>10%</td></tr>
+<tr><td>65세 이상</td><td>30%</td><td>10년 이상</td><td>40%</td><td>10년 이상</td><td>20%</td></tr>
+<tr><td>70세 이상</td><td>40%</td><td>15년 이상</td><td>50%</td><td>15년 이상</td><td>25%</td></tr>
+</tbody></table>
+<p>60세이고 10년 산 20억 원 집은 약 91만 원에서 76만 원으로 줄어요. 같은 집을 10년 보유만 하고 살지 않았다면 약 91만 원에서 166만 원으로 늘어요. 2028년부터는 보유기간 공제가 없어지고 공제 한도도 600만 원으로 낮아져요.</p>
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 시세가 14억 원을 넘으면 내나요?</b><br>아니에요. 기준은 시세가 아니라 공시가격이에요. 공시가격은 부동산공시가격알리미에서 확인할 수 있고, 2027년 공시가격은 아직 나오지 않았어요.</p>
+<p><b>Q. 직장이나 치료 때문에 잠시 다른 곳에 살아요.</b><br>취학, 질병 요양, 근무 같은 사유는 거주로 인정받을 수 있어요. 이 집에 1년 이상 계속 산 적이 있어야 하는 등 요건이 있고, 세부 내용은 시행령에서 정해요.</p>
+<p><b>Q. 부부 공동명의도 이 계산기로 되나요?</b><br>안 돼요. 공동명의는 각자 계산하는 방식과 한 사람 명의처럼 계산하는 방식 중 적은 쪽을 고를 수 있어서 식이 달라요. 9월 16~30일에 관할 세무서에 신청해요.</p>
+<p><b>Q. 비율 70%는 확정인가요?</b><br>70%는 법에 정한 하한이에요. 2027년에 실제로 쓸 비율은 시행령으로 정하니, 확정되면 결과가 달라질 수 있어요.</p>
+<p>재산세는 <a href="https://www.parules.com/2026/12/blog-post_28.html">주택 재산세 계산기</a>에서 따로 볼 수 있어요.</p>
+<p style="font-size:13px;color:#666">※ 종합부동산세법(법률 제22153호) 개정 내용을 정리한 제이티 세무법인 자료와 파이낸셜뉴스·MTN·CBC뉴스 보도를 바탕으로 2026년 12월 29일에 작성했어요. 실제 세액은 국세청 홈택스나 관할 세무서에서 확인하세요. 이 계산기는 참고용이며 세무 자문이 아니에요.</p>

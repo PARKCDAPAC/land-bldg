@@ -1,0 +1,77 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229/b08_rent_credit_title.jpg" alt="월세 세액공제 계산기, 한도 1,000만 원과 1,400만 원 비교" style="max-width:100%"></p>
+<p>월세 세액공제는 1년 동안 낸 월세의 <b>15% 또는 17%</b>를 소득세에서 빼 주는 제도예요. 인정되는 월세 한도가 연 1,000만 원에서 1,400만 원으로 오르지만, 2027년 1월 1일 이후에 내는 월세부터예요. 이번 1~2월 연말정산에는 1,000만 원 한도가 그대로 쓰여요.</p>
+
+<h2>월세 세액공제 계산기 (2026년·2027년 비교)</h2>
+<div style="border:2px solid #1d6b52;border-radius:12px;padding:16px;max-width:580px;background:#f1faf6">
+<p><label>한 달 월세 (만 원, 관리비 제외) <input type="number" id="rcAmt" min="0" placeholder="예: 70" style="width:110px;padding:5px;font-size:15px"></label></p>
+<p><label>1년 중 낸 개월 수 <select id="rcMon" style="padding:5px;font-size:15px"><option value="12">12개월</option><option value="11">11개월</option><option value="10">10개월</option><option value="9">9개월</option><option value="8">8개월</option><option value="7">7개월</option><option value="6">6개월</option><option value="5">5개월</option><option value="4">4개월</option><option value="3">3개월</option><option value="2">2개월</option><option value="1">1개월</option></select></label></p>
+<p><label>총급여 <select id="rcInc" style="padding:5px;font-size:15px"><option value="1">5,500만 원 이하</option><option value="2">5,500만 원 초과 8,000만 원 이하</option><option value="3">8,000만 원 초과</option></select></label></p>
+<p><label><input type="checkbox" id="rcYoung"> 청년이에요 (2027년부터 17%, 나이 기준은 시행령에서 정해요)</label></p>
+<p><label>월세 공제 전 낼 소득세 (만 원, 모르면 비워 두세요) <input type="number" id="rcDue" min="0" style="width:110px;padding:5px;font-size:15px"></label></p>
+<p><button type="button" id="rcBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="rcOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">근로소득만 있는 사람 기준 추정치예요. 다른 소득이 있으면 종합소득금액 기준도 봐야 해요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('rcBtn'); if(!b) return;
+ function el(i){return document.getElementById(i);}
+ function won(v){return Math.floor(v+1e-6).toLocaleString('ko-KR')+'원';}
+ function run(rent,inc,young,due){
+  function f(lim,rate){var base=Math.min(rent,lim),c=base*rate;return {base:base,rate:rate,raw:c,c:due==null?c:Math.min(c,due)};}
+  if(inc==3) return null;
+  return [f(1e7,inc==1?.17:.15),f(1.4e7,(inc==1||young)?.17:.15)];
+ }
+ window.rcRun=run;
+ b.addEventListener('click',function(){
+  var m=parseFloat(el('rcAmt').value||'0')*10000,n=+el('rcMon').value,o=el('rcOut');
+  if(!(m>0)){o.textContent='월세를 입력해 주세요.';return;}
+  var dv=el('rcDue').value,v=run(m*n,+el('rcInc').value,el('rcYoung').checked,dv===''?null:Math.max(0,parseFloat(dv))*10000);
+  if(!v){o.innerHTML='총급여 8,000만 원을 넘으면 월세 세액공제 대상이 아니에요.';return;}
+  function s(t,x){return '<p style="margin:10px 0 2px"><b>'+t+'</b></p>인정되는 월세 '+won(x.base)+' × '+Math.round(x.rate*100)+'% = '+won(x.raw)+(x.c<x.raw?'<br>낼 소득세가 더 적어서 거기까지만 줄어요':'')+'<br><b>소득세에서 빼 주는 금액 '+won(x.c)+'</b>';}
+  o.innerHTML='1년 월세 '+won(m*n)+s('2026년에 낸 월세 (2027년 1~2월 연말정산)',v[0])+s('2027년에 낸 월세 (2028년 초 연말정산)',v[1])+'<p>차이: <b>'+won(v[1].c-v[0].c)+'</b></p>';
+ });
+})();
+</script>
+
+<h2>1. 언제 낸 월세부터 1,400만 원인가요?</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>월세를 낸 때</th><th>연말정산하는 때</th><th>인정 한도</th><th>최대 공제 (17%)</th><th>최대 공제 (15%)</th></tr></thead><tbody>
+<tr><td>2026년</td><td>2027년 1~2월</td><td>1,000만 원</td><td>170만 원</td><td>150만 원</td></tr>
+<tr><td>2027년</td><td>2028년 초</td><td>1,400만 원</td><td>238만 원</td><td>210만 원</td></tr>
+</tbody></table>
+<p>한도 1,000만 원은 한 달로 나누면 약 83만 원, 1,400만 원은 약 116만 원이에요. 월세가 83만 원 이하라면 한도가 올라도 공제액은 그대로예요.</p>
+
+<h2>2. 월세별 공제 금액 (12개월, 총급여 5,500만 원 이하)</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>한 달 월세</th><th>1년 월세</th><th>2026년에 낸 월세</th><th>2027년에 낸 월세</th></tr></thead><tbody>
+<tr><td>50만 원</td><td>600만 원</td><td>102만 원</td><td>102만 원</td></tr>
+<tr><td>70만 원</td><td>840만 원</td><td>142만8,000원</td><td>142만8,000원</td></tr>
+<tr><td>100만 원</td><td>1,200만 원</td><td>170만 원</td><td>204만 원</td></tr>
+<tr><td>120만 원</td><td>1,440만 원</td><td>170만 원</td><td>238만 원</td></tr>
+</tbody></table>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229/b08_rent_credit_summary.jpg" alt="월세 세액공제 핵심: 총급여 8천만 원 이하, 85제곱미터 또는 기준시가 4억 이하, 전입신고 필요" style="max-width:100%"></p>
+
+<h2>3. 받을 수 있는 조건</h2>
+<ul>
+<li><b>소득</b>: 총급여 8,000만 원 이하 (다른 소득이 있으면 종합소득금액 7,000만 원 이하)</li>
+<li><b>무주택</b>: 12월 31일에 세대 모두 집이 없어야 해요. 세대주가 주택 관련 공제를 받지 않으면 세대원도 받을 수 있어요.</li>
+<li><b>집</b>: 전용면적 85㎡ 이하이거나 기준시가 4억 원 이하. 둘 중 하나만 맞으면 돼요. 기본공제 대상 자녀가 3명 이상이면 100㎡까지예요. 주거용 오피스텔과 고시원도 포함돼요.</li>
+<li><b>주소</b>: 임대차계약서 주소와 주민등록 주소가 같아야 해요.</li>
+</ul>
+<p>보증금이 4억 원 이하라는 뜻이 아니에요. 기준시가는 아파트·빌라라면 공시가격으로 확인하면 돼요. 85㎡가 몇 평인지 헷갈리면 <a href="https://www.parules.com/2026/12/blog-post.html">평수 계산기</a>를 써 보세요.</p>
+
+<h2>4. 준비할 서류</h2>
+<ul>
+<li>임대차계약서 사본</li>
+<li>주민등록표 등본</li>
+<li>계좌이체 확인서처럼 월세를 보낸 증빙</li>
+</ul>
+<p>집주인 동의나 확정일자는 공제 요건이 아니에요. 다만 확정일자는 보증금을 지키는 데 필요하니 전입신고와 함께 받아 두는 게 좋아요.</p>
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 계산된 금액을 전부 돌려받나요?</b><br>낼 소득세보다 많이 받을 수는 없어요. 낼 세금이 100만 원인데 공제액이 170만 원이면 100만 원까지만 줄어요.</p>
+<p><b>Q. 떨어져 사는 맞벌이 부부도 각자 받나요?</b><br>2026년에 낸 월세부터 서로 다른 시·군·구에 사는 무주택 부부는 각자 받을 수 있어요. 2026년 한도는 두 사람을 합쳐 1,000만 원이에요.</p>
+<p><b>Q. 관리비도 월세에 넣나요?</b><br>계약서의 월세만 넣으세요. 따로 내는 관리비는 빼고 계산해요.</p>
+<p><b>Q. 지난해 못 받은 것도 되나요?</b><br>요건을 갖췄다면 법정 신고기한이 지난 뒤 5년 안에 홈택스에서 경정청구를 할 수 있어요.</p>
+<p>전세를 월세로 바꿀 때 적정 금액은 <a href="https://www.parules.com/2026/12/2026-525.html">전월세 전환율 계산기</a>에서 볼 수 있어요.</p>
+<p style="font-size:13px;color:#666">※ 조세특례제한법 제95조의2(법률 제22152호, 부칙 제55조)와 국세청 발표를 전한 아시아경제·서울경제·리얼캐스트 보도를 바탕으로 2026년 12월 29일에 작성했어요. 실제 공제액은 홈택스나 회사 연말정산 담당자에게 확인하세요. 이 계산기는 참고용이며 세무 자문이 아니에요.</p>
