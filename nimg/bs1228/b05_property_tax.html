@@ -1,0 +1,79 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1228/b05_property_tax_title.jpg" alt="주택 재산세 계산기" style="max-width:100%"></p>
+<p>주택 재산세는 <b>공시가격 × 공정시장가액비율</b>로 과세표준을 구한 뒤 누진세율을 곱해 계산해요. 1세대 1주택이면 비율(43~45%)과 세율(공시가격 9억 원 이하 0.05~0.35%)이 모두 낮아져요. 아래 계산기에 공시가격만 넣으면 재산세와 지방교육세, 도시지역분까지 한 번에 볼 수 있어요.</p>
+
+<h2>주택 재산세 계산기 (2026년 기준)</h2>
+<div style="border:2px solid #6e3c1e;border-radius:12px;padding:16px;max-width:580px;background:#fbf6f1">
+<p><label>주택 공시가격 (만 원) <input type="number" id="ptAmt" min="0" placeholder="예: 50000 (5억)" style="width:170px"></label></p>
+<p><label><input type="checkbox" id="ptOne" checked> 1세대 1주택</label><br>
+<label><input type="checkbox" id="ptCity" checked> 도시지역분 포함 (대부분의 도시 주택)</label></p>
+<p><button type="button" id="ptBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="ptOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">세부담상한, 지역자원시설세, 각종 감면은 반영하지 않은 추정치예요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('ptBtn'); if(!b) return;
+ function won(v){return Math.round(v/10)*10>=0?(Math.round(v/10)*10).toLocaleString('ko-KR')+'원':'0원';}
+ b.addEventListener('click',function(){
+  var p=parseFloat(document.getElementById('ptAmt').value||'0')*10000;
+  var one=document.getElementById('ptOne').checked, city=document.getElementById('ptCity').checked;
+  var o=document.getElementById('ptOut'); if(!(p>0)){o.textContent='공시가격을 입력해 주세요.';return;}
+  var r=one?(p<=3e8?0.43:(p<=6e8?0.44:0.45)):0.60;
+  var base=p*r, tax, sp=one&&p<=9e8;
+  if(sp){
+   if(base<=6e7) tax=base*0.0005; else if(base<=1.5e8) tax=30000+(base-6e7)*0.001;
+   else if(base<=3e8) tax=120000+(base-1.5e8)*0.002; else tax=420000+(base-3e8)*0.0035;
+  } else {
+   if(base<=6e7) tax=base*0.001; else if(base<=1.5e8) tax=60000+(base-6e7)*0.0015;
+   else if(base<=3e8) tax=195000+(base-1.5e8)*0.0025; else tax=570000+(base-3e8)*0.004;
+  }
+  var edu=tax*0.2, ct=city?base*0.0014:0, tot=tax+edu+ct;
+  o.innerHTML='공정시장가액비율 <b>'+Math.round(r*100)+'%</b> → 과세표준 '+won(base)+
+   '<br>적용 세율 '+(sp?'1주택 특례세율(0.05~0.35%)':'표준세율(0.1~0.4%)')+
+   '<br>재산세 '+won(tax)+'<br>지방교육세(20%) '+won(edu)+(city?'<br>도시지역분(0.14%) '+won(ct):'')+
+   '<br><b>합계 약 '+won(tot)+'</b>'+
+   (tax<=200000?'<br>재산세가 20만 원 이하라 7월에 한 번에 내요.':'<br>7월과 9월에 절반씩 나눠 내요 (각 약 '+won(tot/2)+').');
+ });
+})();
+</script>
+
+<h2>1. 과세표준은 어떻게 정하나요?</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>구분</th><th>공정시장가액비율</th></tr></thead><tbody>
+<tr><td>일반 주택(다주택·법인)</td><td>60%</td></tr>
+<tr><td>1세대 1주택, 공시가격 3억 원 이하</td><td>43%</td></tr>
+<tr><td>1세대 1주택, 3억 초과~6억 이하</td><td>44%</td></tr>
+<tr><td>1세대 1주택, 6억 초과</td><td>45%</td></tr>
+</tbody></table>
+<p>정부는 2026년에도 1주택자 비율 특례를 전년과 같은 수준으로 유지했어요. 2027년분은 해마다 시행령으로 정하니, 내년 상반기 발표를 확인해야 해요.</p>
+
+<h2>2. 세율은 얼마인가요?</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>과세표준</th><th>표준세율</th><th>1주택 특례세율(공시 9억 이하)</th></tr></thead><tbody>
+<tr><td>6천만 원 이하</td><td>0.1%</td><td>0.05%</td></tr>
+<tr><td>6천만~1억5천만 원</td><td>6만 원 + 초과분의 0.15%</td><td>3만 원 + 초과분의 0.1%</td></tr>
+<tr><td>1억5천만~3억 원</td><td>19만5천 원 + 초과분의 0.25%</td><td>12만 원 + 초과분의 0.2%</td></tr>
+<tr><td>3억 원 초과</td><td>57만 원 + 초과분의 0.4%</td><td>42만 원 + 초과분의 0.35%</td></tr>
+</tbody></table>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1228/b05_property_tax_summary.jpg" alt="주택 재산세 핵심" style="max-width:100%"></p>
+
+<h2>3. 실제 금액 예시 (1세대 1주택, 도시지역)</h2>
+<ul>
+<li><b>공시가격 3억</b>: 과세표준 1억2,900만 → 재산세 99,000원 + 지방교육세 19,800원 + 도시지역분 180,600원 = <b>약 29만9천 원</b></li>
+<li><b>공시가격 5억</b>: 과세표준 2억2,000만 → 재산세 260,000원 + 지방교육세 52,000원 + 도시지역분 308,000원 = <b>약 62만 원</b></li>
+<li><b>공시가격 8억</b>: 과세표준 3억6,000만 → 재산세 630,000원 + 지방교육세 126,000원 + 도시지역분 504,000원 = <b>약 126만 원</b></li>
+<li><b>다주택, 공시가격 5억</b>: 과세표준 3억 → 재산세 570,000원 + 지방교육세 114,000원 + 도시지역분 420,000원 = <b>약 110만 원</b></li>
+</ul>
+<p>같은 5억 원 집이라도 1주택이면 다주택일 때의 절반 정도예요.</p>
+
+<h2>4. 언제, 누가 내나요?</h2>
+<ul>
+<li><b>과세기준일 6월 1일</b>: 이날 소유자가 1년 치를 내요. 5월 31일까지 잔금을 치르면 산 사람이, 6월 2일 이후면 판 사람이 내요.</li>
+<li><b>납부</b>: 주택분은 7월(16~31일)과 9월(16~30일)에 절반씩. 재산세가 20만 원 이하이면 7월에 한 번에 내요.</li>
+<li><b>확인</b>: 공시가격은 부동산공시가격알리미, 고지 내역은 위택스(서울은 이택스)에서 볼 수 있어요.</li>
+</ul>
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 계산기 금액과 고지서가 달라요.</b><br>세부담상한(전년 대비 급증 방지), 건축물분 지역자원시설세, 감면 등이 고지서에는 반영돼요. 차이가 크면 관할 시·군·구청 세무과에 산출 근거를 물어보세요.</p>
+<p><b>Q. 일시적 2주택도 1주택으로 보나요?</b><br>이사로 인한 일시적 2주택, 상속주택 등은 일정 기간 1세대 1주택으로 볼 수 있어요. 요건은 관할 지자체에 확인하세요.</p>
+<p><b>Q. 종합부동산세도 같이 나오나요?</b><br>종부세는 국세라 12월에 따로 고지돼요. 1세대 1주택은 공시가격 12억 원까지 기본공제를 받아요.</p>
+<p style="font-size:13px;color:#666">※ 지방세법 제111조, 지방세법 시행령 제109조와 행정안전부 발표를 전한 파이낸셜뉴스·세정일보 보도를 바탕으로 작성했어요. 실제 세액은 위택스나 관할 시·군·구청에서 확인하세요. 이 계산기는 참고용이며 세무 자문이 아니에요.</p>
