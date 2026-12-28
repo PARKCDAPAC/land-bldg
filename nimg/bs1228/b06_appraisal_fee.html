@@ -1,0 +1,67 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1228/b06_appraisal_fee_title.jpg" alt="감정평가 수수료 계산기" style="max-width:100%"></p>
+<p>감정평가 수수료는 감정평가사가 마음대로 정하는 금액이 아니라, 국토교통부 고시 「감정평가법인등의 보수에 관한 기준」의 요율표에 따라 <b>감정평가액 구간별로 계산</b>해요. 감정평가액이 5천만 원 이하이면 기준 수수료는 25만 원이고, 그 위로는 구간마다 정액에 초과액 × 요율을 더해요. 아래 계산기에 예상 감정평가액을 넣으면 기준 수수료와 하한·상한 범위를 바로 볼 수 있어요.</p>
+
+<h2>감정평가 수수료 계산기</h2>
+<div style="border:2px solid #1e4646;border-radius:12px;padding:16px;max-width:580px;background:#f2f8f7">
+<p><label>예상 감정평가액 (만 원) <input type="number" id="afAmt" min="0" placeholder="예: 80000 (8억)" style="width:170px"></label></p>
+<p><label>실비 추정액 (원, 선택) <input type="number" id="afExp" min="0" placeholder="예: 50000" style="width:140px"></label></p>
+<p><label><input type="checkbox" id="afVat"> 부가가치세 10% 포함해서 보기</label></p>
+<p><button type="button" id="afBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="afOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">일반 감정평가 요율표 기준의 추정치예요. 보상평가 종량제, 할증·할인 사유, 실제 실비는 평가 건마다 달라요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('afBtn'); if(!b) return;
+ var T=[[5e7,0,0],[5e8,250000,11],[1e9,745000,9],[5e9,1195000,8],[1e10,4395000,7],[5e10,7895000,6],[1e11,31895000,5],[3e11,56895000,4],[6e11,136895000,3],[1e12,226895000,2],[Infinity,306895000,1]];
+ var L=[0,5e7,5e8,1e9,5e9,1e10,5e10,1e11,3e11,6e11,1e12];
+ function fee(a,k){ if(a<=5e7) return 250000; for(var i=1;i<T.length;i++){ if(a<=T[i][0]){ var base=T[i][1], ex=a-L[i]; var lowFix=[0,250000,646000,1006000,3566000,6366000,25566000,45566000,109566000,181566000,245566000][i]; var hiFix=[0,250000,844000,1384000,5224000,9424000,38224000,68224000,164224000,272224000,368224000][i]; var fix=k===0.8?lowFix:(k===1.2?hiFix:base); return Math.floor((fix+ex*T[i][2]/10000*k)/1000)*1000; } } }
+ function won(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+ b.addEventListener('click',function(){
+  var a=parseFloat(document.getElementById('afAmt').value||'0')*10000, e=parseFloat(document.getElementById('afExp').value||'0')||0, vat=document.getElementById('afVat').checked;
+  var o=document.getElementById('afOut'); if(!(a>0)){o.textContent='감정평가액을 입력해 주세요.';return;}
+  var lo=Math.max(fee(a,0.8),250000), md=fee(a,1), hi=Math.max(fee(a,1.2),250000);
+  var m=vat?1.1:1;
+  o.innerHTML='기준 수수료 <b>'+won(md)+'</b><br>하한~상한 '+won(lo)+' ~ '+won(hi)+
+   (e>0?'<br>실비 '+won(e):'')+
+   '<br><b>예상 합계(기준 수수료'+(e>0?' + 실비':'')+(vat?', 부가세 포함':'')+') 약 '+won((md+e)*m)+'</b>';
+ });
+})();
+</script>
+
+<h2>1. 수수료 요율표는 어떻게 되나요?</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>감정평가액</th><th>기준 수수료</th></tr></thead><tbody>
+<tr><td>5천만 원 이하</td><td>250,000원</td></tr>
+<tr><td>5천만~5억 원</td><td>250,000원 + 5천만 원 초과액 × 11/10,000</td></tr>
+<tr><td>5억~10억 원</td><td>745,000원 + 5억 원 초과액 × 9/10,000</td></tr>
+<tr><td>10억~50억 원</td><td>1,195,000원 + 10억 원 초과액 × 8/10,000</td></tr>
+<tr><td>50억~100억 원</td><td>4,395,000원 + 50억 원 초과액 × 7/10,000</td></tr>
+<tr><td>100억~500억 원</td><td>7,895,000원 + 100억 원 초과액 × 6/10,000</td></tr>
+<tr><td>500억 원 초과</td><td>구간별로 요율이 5/10,000 → 1/10,000까지 낮아져요</td></tr>
+</tbody></table>
+<p>실제 수수료는 기준 수수료의 0.8배(하한)에서 1.2배(상한) 사이에서 정하고, 1,000원 미만은 버려요.</p>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1228/b06_appraisal_fee_summary.jpg" alt="감정평가 수수료 보는 법" style="max-width:100%"></p>
+
+<h2>2. 실제 금액 예시 (기준 수수료)</h2>
+<ul>
+<li><b>감정평가액 3억 원</b>: 250,000 + 2억5천만 × 11/10,000 = <b>525,000원</b></li>
+<li><b>감정평가액 8억 원</b>: 745,000 + 3억 × 9/10,000 = <b>1,015,000원</b></li>
+<li><b>감정평가액 20억 원</b>: 1,195,000 + 10억 × 8/10,000 = <b>1,995,000원</b></li>
+</ul>
+<p>여기에 여비, 물건조사비(건물 1동당 1만 원 등), 공부발급비 같은 실비가 더해져요.</p>
+
+<h2>3. 수수료 말고 따로 드는 돈은?</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>실비</th><th>내용</th></tr></thead><tbody>
+<tr><td>여비</td><td>현장 조사를 위한 교통비 등 (협회 제안, 국토교통부 승인 기준)</td></tr>
+<tr><td>물건조사비</td><td>건물 1동당 1만 원 등</td></tr>
+<tr><td>공부발급비</td><td>등기부·대장 등 서류 발급 수수료</td></tr>
+<tr><td>그 밖의 실비</td><td>평가 건에 따라 추가</td></tr>
+</tbody></table>
+
+<div style="background:#fff8e1;border-left:5px solid #f0b400;padding:12px 14px;margin:16px 0"><b>현직 감정평가사 한마디</b><br>[평가사님 한마디 자리 — 확인 후 채워 넣음]</div>
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 감정평가는 언제 받나요?</b><br>상속·증여세 신고, 법원 경매·소송, 담보대출, 재개발·보상, 기업 회계 등에서 시가를 객관적으로 정해야 할 때 받아요.</p>
+<p><b>Q. 같은 집인데 수수료가 사무소마다 달라요.</b><br>요율표의 0.8~1.2배 범위와 실비, 할증·할인 사유에 따라 차이가 날 수 있어요. 견적을 받을 때 실비와 부가세 포함 여부를 함께 물어보세요.</p>
+<p style="font-size:13px;color:#666">※ 국토교통부 고시 「감정평가법인등의 보수에 관한 기준」(2025년 3월 17일 이후 계약분 요율표, 2026년 2월 일부개정)을 바탕으로 작성했어요. 원문은 국가법령정보센터에서 확인하세요. 이 계산기는 참고용이에요.</p>
