@@ -1,0 +1,49 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229b/b10_auction_price_title.jpg" alt="경매 최저매각가격 계산기" style="max-width:100%"></p>
+<p>법원 경매의 <b>1회차 최저매각가격은 감정평가액(감정가)</b>이에요. 아무도 입찰하지 않아 유찰되면 다음 회차 최저가가 낮아지는데, 서울 등 대부분의 법원은 <b>20%씩</b>, 일부 법원은 <b>30%씩</b> 내려가요. 아래 계산기에 감정가와 저감률을 넣으면 회차별 최저가와 입찰보증금을 바로 보여 드려요.</p>
+
+<h2>경매 최저매각가격 계산기</h2>
+<div style="border:2px solid #641e1e;border-radius:12px;padding:16px;max-width:580px;background:#fbf3f2">
+<p><label>감정가 (만 원) <input type="number" id="acAmt" min="0" placeholder="예: 50000 (5억)" style="width:160px"></label></p>
+<p>저감률 <label><input type="radio" name="acR" value="0.2" checked> 20%</label> <label><input type="radio" name="acR" value="0.3"> 30%</label></p>
+<p><button type="button" id="acBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="acOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">저감률은 법원마다 달라요. 해당 사건의 매각물건명세서와 법원 공고를 꼭 확인하세요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('acBtn'); if(!b) return;
+ function won(v){return (Math.floor(v/1000)*1000).toLocaleString('ko-KR')+'원';}
+ b.addEventListener('click',function(){
+  var a=parseFloat(document.getElementById('acAmt').value||'0')*10000, r=parseFloat(document.querySelector('input[name=acR]:checked').value), o=document.getElementById('acOut');
+  if(!(a>0)){o.textContent='감정가를 입력해 주세요.';return;}
+  var h='<table border="1" cellpadding="5" style="border-collapse:collapse"><tr><th>회차</th><th>최저매각가격</th><th>감정가 대비</th><th>입찰보증금(10%)</th></tr>', p=a;
+  for(var i=1;i<=6;i++){ h+='<tr><td>'+i+'회차'+(i>1?' ('+(i-1)+'회 유찰)':'')+'</td><td>'+won(p)+'</td><td>'+Math.round(p/a*1000)/10+'%</td><td>'+won(p*0.1)+'</td></tr>'; p=p*(1-r); }
+  o.innerHTML=h+'</table>';
+ });
+})();
+</script>
+
+<h2>1. 감정가 5억 원일 때 회차별 최저가</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>회차</th><th>20% 저감</th><th>30% 저감</th></tr></thead><tbody>
+<tr><td>1회차</td><td>5억 원 (100%)</td><td>5억 원 (100%)</td></tr>
+<tr><td>2회차</td><td>4억 원 (80%)</td><td>3억5천만 원 (70%)</td></tr>
+<tr><td>3회차</td><td>3억2천만 원 (64%)</td><td>2억4,500만 원 (49%)</td></tr>
+<tr><td>4회차</td><td>2억5,600만 원 (51.2%)</td><td>1억7,150만 원 (34.3%)</td></tr>
+</tbody></table>
+<p>저감은 직전 회차 최저가를 기준으로 하기 때문에, 20%씩 두 번 유찰되면 감정가의 60%가 아니라 64%가 돼요.</p>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229b/b10_auction_price_summary.jpg" alt="경매 최저가 보는 법" style="max-width:100%"></p>
+
+<h2>2. 최저가가 싸다고 무조건 이득은 아니에요</h2>
+<ul>
+<li><b>인수 권리</b>: 대항력 있는 임차인 보증금, 유치권 등은 낙찰자가 떠안을 수 있어요. 매각물건명세서를 먼저 보세요.</li>
+<li><b>감정 시점</b>: 감정가는 감정평가 시점 기준이라 입찰 시점 시세와 차이가 날 수 있어요.</li>
+<li><b>입찰보증금</b>: 보통 최저매각가격의 10%예요. 재매각 사건은 20%를 요구하는 경우가 많아요.</li>
+</ul>
+
+<div style="background:#fff8e1;border-left:5px solid #f0b400;padding:12px 14px;margin:16px 0"><b>현직 감정평가사 한마디</b><br>경매 감정가는 경매 개시 직후 평가한 값이라, 몇 번 유찰되는 동안 시장이 움직였을 수 있어요. 최저가보다 최근 실거래가와 비교해서 입찰가를 정하는 게 안전해요.</div>
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 우리 사건 법원이 20%인지 30%인지 어떻게 알아요?</b><br>대법원 법원경매정보 사이트의 사건 상세에서 회차별 최저가를 보면 저감률을 알 수 있어요.</p>
+<p><b>Q. 최저가보다 낮게 써도 되나요?</b><br>안 돼요. 최저매각가격 미만 입찰은 무효예요.</p>
+<p style="font-size:13px;color:#666">※ 민사집행법의 최저매각가격·매수신청보증 규정과 법원 경매 실무를 바탕으로 작성했어요. 사건별 조건은 법원 공고를 확인하세요. 참고용 계산기예요.</p>

@@ -1,0 +1,51 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229b/b11_severance_title.jpg" alt="퇴직금 계산기" style="max-width:100%"></p>
+<p>퇴직금은 <b>1일 평균임금 × 30일 × (재직일수 ÷ 365)</b>로 계산해요. 1일 평균임금은 퇴직 전 3개월 동안 받은 임금을 그 기간 일수로 나눈 금액이고, 1년간 받은 상여금과 연차수당은 3/12만큼 더해요. 1년 이상, 주 15시간 이상 일했다면 받을 수 있어요.</p>
+
+<h2>퇴직금 계산기</h2>
+<div style="border:2px solid #28285a;border-radius:12px;padding:16px;max-width:580px;background:#f4f4fc">
+<p><label>입사일 <input type="date" id="svIn"></label> &nbsp; <label>퇴사일(마지막 근무 다음 날) <input type="date" id="svOut"></label></p>
+<p><label>퇴직 전 3개월 임금 총액 (원) <input type="number" id="sv3m" min="0" placeholder="예: 9000000" style="width:150px"></label></p>
+<p><label>최근 1년 상여금 총액 (원, 선택) <input type="number" id="svBn" min="0" style="width:140px"></label></p>
+<p><label>최근 1년 연차수당 (원, 선택) <input type="number" id="svAl" min="0" style="width:140px"></label></p>
+<p><button type="button" id="svBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="svRes" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">세전 금액이며 퇴직소득세는 빼지 않았어요. 평균임금이 통상임금보다 낮으면 통상임금으로 계산해야 해요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('svBtn'); if(!b) return;
+ function won(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+ b.addEventListener('click',function(){
+  var i=new Date(document.getElementById('svIn').value), e=new Date(document.getElementById('svOut').value), o=document.getElementById('svRes');
+  var m3=parseFloat(document.getElementById('sv3m').value||'0'), bn=parseFloat(document.getElementById('svBn').value||'0')||0, al=parseFloat(document.getElementById('svAl').value||'0')||0;
+  if(isNaN(i)||isNaN(e)||!(m3>0)){o.textContent='입사일, 퇴사일, 3개월 임금을 넣어 주세요.';return;}
+  var days=Math.round((e-i)/864e5); if(days<365){o.innerHTML='재직일수 '+days+'일: 1년 미만이라 법정 퇴직금 대상이 아니에요.';return;}
+  var s=new Date(e); s.setMonth(s.getMonth()-3); var d3=Math.round((e-s)/864e5);
+  var avg=(m3+bn*3/12+al*3/12)/d3, pay=avg*30*days/365;
+  o.innerHTML='재직일수 '+days.toLocaleString('ko-KR')+'일<br>3개월 일수 '+d3+'일 → 1일 평균임금 '+won(avg)+'<br><b>퇴직금(세전) 약 '+won(pay)+'</b>';
+ });
+})();
+</script>
+
+<h2>1. 계산 예시</h2>
+<p>월급 300만 원, 상여금·연차수당 없음, 3년(1,095일) 근무, 퇴직 전 3개월 일수 92일인 경우</p>
+<ul>
+<li>1일 평균임금 = 900만 원 ÷ 92일 ≈ 97,826원</li>
+<li>퇴직금 = 97,826원 × 30 × 1,095 ÷ 365 ≈ <b>약 880만 원</b></li>
+</ul>
+<p>대략 '월급 × 근속연수'와 비슷하게 나와요.</p>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229b/b11_severance_summary.jpg" alt="퇴직금 받는 조건" style="max-width:100%"></p>
+
+<h2>2. 꼭 알아둘 점</h2>
+<ul>
+<li><b>지급 기한</b>: 퇴직한 날부터 14일 안에 줘야 해요. 당사자가 합의하면 연장할 수 있어요.</li>
+<li><b>받는 계좌</b>: 원칙적으로 개인형 퇴직연금(IRP) 계좌로 받아요. 55세 이후 퇴직 등 예외가 있어요.</li>
+<li><b>퇴직연금(DC형)</b>: 회사가 매년 적립한 금액과 운용 수익이 퇴직급여가 되므로 이 계산과 다를 수 있어요.</li>
+<li><b>못 받았을 때</b>: 고용노동부에 진정을 낼 수 있어요. 퇴직금 청구권은 3년이 지나면 소멸해요.</li>
+</ul>
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 육아휴직 기간도 재직일수에 들어가요?</b><br>네, 재직일수에는 포함돼요. 다만 평균임금 계산 기간에서는 빼고 계산해요.</p>
+<p><b>Q. 마지막 달에 월급이 적었어요. 퇴직금이 줄어드나요?</b><br>평균임금이 통상임금보다 적으면 통상임금을 평균임금으로 봐요. 이상하면 고용노동부 퇴직금 계산기로 다시 확인해 보세요.</p>
+<p style="font-size:13px;color:#666">※ 근로자퇴직급여 보장법 제4조·제8조·제9조, 근로기준법 제2조(평균임금)를 바탕으로 작성했어요. 참고용 계산기이며 노무 자문이 아니에요.</p>

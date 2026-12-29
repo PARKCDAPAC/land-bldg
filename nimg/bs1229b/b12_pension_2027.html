@@ -1,0 +1,41 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229b/b12_pension_2027_title.jpg" alt="국민연금 보험료 계산기 2027" style="max-width:100%"></p>
+<p><b>2027년 1월부터 국민연금 보험료율은 10%</b>예요(2026년 9.5%). 직장가입자는 회사와 절반씩 내서 본인 부담이 5%, 지역가입자는 10%를 모두 본인이 내요. 아래 계산기에 월 소득을 넣으면 2026년과 2027년 보험료를 비교해 드려요.</p>
+
+<h2>국민연금 보험료 계산기</h2>
+<div style="border:2px solid #14466e;border-radius:12px;padding:16px;max-width:580px;background:#f1f6fb">
+<p><label>월 소득(기준소득월액, 만 원) <input type="number" id="npAmt" min="0" placeholder="예: 300" style="width:120px"></label></p>
+<p><label><input type="radio" name="npT" value="w" checked> 직장가입자</label> <label><input type="radio" name="npT" value="r"> 지역가입자</label></p>
+<p><button type="button" id="npBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="npOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">기준소득월액 상한·하한(매년 7월 조정)과 천 원 미만 절사는 반영하지 않은 추정치예요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('npBtn'); if(!b) return;
+ function won(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+ b.addEventListener('click',function(){
+  var a=parseFloat(document.getElementById('npAmt').value||'0')*10000, w=document.querySelector('input[name=npT]:checked').value==='w', o=document.getElementById('npOut');
+  if(!(a>0)){o.textContent='월 소득을 입력해 주세요.';return;}
+  var r6=0.095, r7=0.10, s=w?0.5:1, p6=a*r6*s, p7=a*r7*s;
+  o.innerHTML='2026년 '+(w?'본인 부담':'월 보험료')+' '+won(p6)+'<br><b>2027년 '+(w?'본인 부담':'월 보험료')+' '+won(p7)+'</b> (월 '+won(p7-p6)+' 증가, 1년 '+won((p7-p6)*12)+')'+(w?'<br>회사 부담도 같은 금액 '+won(p7)+'이에요.':'');
+ });
+})();
+</script>
+
+<h2>1. 소득별 2027년 보험료</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>월 소득</th><th>직장인 본인(5%)</th><th>지역가입자(10%)</th><th>2026년 대비(직장인)</th></tr></thead><tbody>
+<tr><td>200만 원</td><td>100,000원</td><td>200,000원</td><td>+5,000원</td></tr>
+<tr><td>300만 원</td><td>150,000원</td><td>300,000원</td><td>+7,500원</td></tr>
+<tr><td>400만 원</td><td>200,000원</td><td>400,000원</td><td>+10,000원</td></tr>
+<tr><td>500만 원</td><td>250,000원</td><td>500,000원</td><td>+12,500원</td></tr>
+</tbody></table>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229b/b12_pension_2027_summary.jpg" alt="2027 국민연금 보험료" style="max-width:100%"></p>
+
+<h2>2. 앞으로 얼마나 오르나요?</h2>
+<p>연금개혁에 따라 보험료율은 2026년 9.5%에서 시작해 해마다 0.5%p씩 올라 2033년 13%가 돼요. 같은 소득이라면 직장인 본인 부담은 해마다 소득의 0.25%씩 늘어나는 셈이에요.</p>
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 소득이 아주 높으면 끝없이 오르나요?</b><br>아니요. 기준소득월액에 상한이 있어서 그 이상 소득은 상한 금액으로 계산해요. 상·하한은 매년 7월에 조정돼요.</p>
+<p><b>Q. 소득이 없어도 낼 수 있나요?</b><br>전업주부·학생 등은 임의가입으로 낼 수 있어요. 2027년부터는 18세 청년의 첫 보험료 1개월분을 나라가 지원해요.</p>
+<p style="font-size:13px;color:#666">※ 2027년 국민연금 보험료율 10%(연금개혁에 따라 2033년 13%까지 매년 0.5%p 인상) 기준으로 작성했어요. 실제 보험료는 국민연금공단 고지서와 '내곁에국민연금' 앱에서 확인하세요. 참고용 계산기예요.</p>
