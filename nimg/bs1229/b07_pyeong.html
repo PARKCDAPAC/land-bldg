@@ -1,0 +1,51 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229/b07_pyeong_title.jpg" alt="평수 계산기 ㎡와 평 변환" style="max-width:100%"></p>
+<p>1평은 약 <b>3.3058㎡</b>이고, ㎡에 <b>0.3025</b>를 곱하면 평이 돼요. 아래 계산기에 ㎡나 평 중 하나만 넣으면 반대 단위로 바로 바꿔 줘요. 아파트 광고의 '34평'이 실제 전용 몇 ㎡인지도 함께 확인해 보세요.</p>
+
+<h2>평수 계산기</h2>
+<div style="border:2px solid #283c6e;border-radius:12px;padding:16px;max-width:580px;background:#f3f6fc">
+<p><label>제곱미터(㎡) <input type="number" id="pyM" min="0" step="0.01" placeholder="예: 84.99" style="width:150px"></label></p>
+<p><label>평 <input type="number" id="pyP" min="0" step="0.01" placeholder="예: 25.7" style="width:150px"></label></p>
+<p style="font-size:14px;color:#444">한쪽 칸에 입력하면 다른 칸이 자동으로 바뀌어요.</p>
+<div id="pyOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">1평 = 400/121㎡(약 3.305785㎡)로 계산해요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var m=document.getElementById('pyM'), p=document.getElementById('pyP'), o=document.getElementById('pyOut'); if(!m) return;
+ var K=400/121;
+ function f(v){return (Math.round(v*100)/100).toLocaleString('ko-KR');}
+ m.addEventListener('input',function(){var v=parseFloat(m.value); if(v>0){p.value=(Math.round(v/K*100)/100); o.innerHTML='<b>'+f(v)+'㎡ = 약 '+f(v/K)+'평</b>';} else {p.value='';o.textContent='';}});
+ p.addEventListener('input',function(){var v=parseFloat(p.value); if(v>0){m.value=(Math.round(v*K*100)/100); o.innerHTML='<b>'+f(v)+'평 = 약 '+f(v*K)+'㎡</b>';} else {m.value='';o.textContent='';}});
+})();
+</script>
+
+<h2>1. 자주 보는 면적, 평으로 얼마예요?</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>전용면적</th><th>평 환산</th><th>흔히 부르는 이름(공급 기준)</th></tr></thead><tbody>
+<tr><td>39㎡</td><td>약 11.8평</td><td>15~16평형 안팎</td></tr>
+<tr><td>49㎡</td><td>약 14.8평</td><td>20평형 안팎</td></tr>
+<tr><td>59㎡</td><td>약 17.8평</td><td>24~25평형</td></tr>
+<tr><td>74㎡</td><td>약 22.4평</td><td>29~30평형</td></tr>
+<tr><td>84㎡</td><td>약 25.4평</td><td>32~34평형</td></tr>
+<tr><td>114㎡</td><td>약 34.5평</td><td>43~45평형</td></tr>
+</tbody></table>
+<p>'평형' 이름은 단지마다 공용면적 비율이 달라 조금씩 차이가 나요. 정확한 값은 분양공고나 건축물대장의 면적을 보세요.</p>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229/b07_pyeong_summary.jpg" alt="평수 볼 때 핵심 정리" style="max-width:100%"></p>
+
+<h2>2. 전용면적과 공급면적은 뭐가 달라요?</h2>
+<ul>
+<li><b>전용면적</b>: 현관문 안쪽, 우리 집만 쓰는 공간이에요. 발코니는 빠져요.</li>
+<li><b>주거공용면적</b>: 계단, 복도, 엘리베이터처럼 같은 동 주민이 함께 쓰는 공간이에요.</li>
+<li><b>공급면적</b> = 전용면적 + 주거공용면적. 흔히 말하는 'OO평형'은 대개 이 기준이에요.</li>
+<li><b>계약면적</b> = 공급면적 + 기타공용면적(관리사무소, 주차장 등).</li>
+</ul>
+<p>그래서 '34평 아파트'의 실제 전용은 84㎡(약 25.4평) 정도인 경우가 많아요.</p>
+
+<h2>3. 법으로는 ㎡를 써야 해요</h2>
+<p>계량에 관한 법률에 따라 거래·광고에서는 ㎡ 같은 법정 단위를 써야 해요. 그래서 분양공고나 등기부, 건축물대장에는 모두 ㎡로 적혀 있어요. 평은 익숙한 감을 잡는 용도로만 쓰는 게 좋아요.</p>
+
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 발코니 확장 면적도 평수에 들어가요?</b><br>발코니는 서비스면적이라 전용면적에도, 공급면적에도 포함되지 않아요. 확장해서 실제로 넓게 쓰더라도 서류상 면적은 그대로예요.</p>
+<p><b>Q. 오피스텔 평수는 왜 더 작게 느껴져요?</b><br>오피스텔은 계약면적을 기준으로 말하는 경우가 많아, 같은 숫자라도 아파트보다 전용면적이 작아요. 전용률(전용÷계약)을 함께 확인하세요.</p>
+<p style="font-size:13px;color:#666">※ 1평 = 400/121㎡ 환산, 「주택공급에 관한 규칙」의 주거전용·공용면적 구분, 「계량에 관한 법률」의 법정단위 규정을 바탕으로 작성했어요. 참고용 계산기예요.</p>

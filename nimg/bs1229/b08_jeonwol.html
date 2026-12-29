@@ -1,0 +1,51 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229/b08_jeonwol_title.jpg" alt="전월세 전환 계산기" style="max-width:100%"></p>
+<p>전세 보증금 일부를 월세로 바꿀 때는 <b>월세 = 바꾸는 보증금 × 전환율 ÷ 12</b>로 계산해요. 계약 기간 중이나 갱신할 때 보증금을 월세로 바꾸는 경우에는 법에 정한 전환율 상한(<b>한국은행 기준금리 + 연 2%p</b>, 단 연 10%를 넘지 못함)이 적용돼요. 아래 계산기로 월세와 상한 안인지 바로 확인해 보세요.</p>
+
+<h2>전월세 전환 계산기</h2>
+<div style="border:2px solid #5a2850;border-radius:12px;padding:16px;max-width:580px;background:#faf3f8">
+<p><label>월세로 바꾸는 보증금 (만 원) <input type="number" id="jwAmt" min="0" placeholder="예: 10000 (1억)" style="width:150px"></label></p>
+<p><label>적용할 전환율 (연 %) <input type="number" id="jwRate" min="0" step="0.01" placeholder="예: 5" style="width:90px"></label></p>
+<p><label>현재 한국은행 기준금리 (연 %, 선택) <input type="number" id="jwBase" min="0" step="0.01" placeholder="한국은행 홈페이지 확인" style="width:170px"></label></p>
+<p><button type="button" id="jwBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="jwOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">기준금리를 넣으면 법정 상한과 비교해 드려요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('jwBtn'); if(!b) return;
+ function won(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+ b.addEventListener('click',function(){
+  var a=parseFloat(document.getElementById('jwAmt').value||'0')*10000, r=parseFloat(document.getElementById('jwRate').value||'0'), base=parseFloat(document.getElementById('jwBase').value);
+  var o=document.getElementById('jwOut'); if(!(a>0)||!(r>0)){o.textContent='보증금과 전환율을 입력해 주세요.';return;}
+  var mon=a*r/100/12, s='월세 <b>약 '+won(mon)+'</b> (1년 '+won(mon*12)+')';
+  if(base>=0&&!isNaN(base)){var cap=Math.min(base+2,10), capMon=a*cap/100/12;
+   s+='<br>법정 상한 전환율 연 '+(Math.round(cap*100)/100)+'% → 월세 상한 약 '+won(capMon);
+   s+=r>cap?'<br><b style="color:#b00">입력한 전환율이 상한보다 높아요.</b> 계약 중·갱신 때 전환이라면 상한까지만 받을 수 있어요.':'<br>입력한 전환율은 상한 안이에요.';}
+  o.innerHTML=s;
+ });
+})();
+</script>
+
+<h2>1. 계산 예시</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>바꾸는 보증금</th><th>전환율 4%</th><th>전환율 5%</th><th>전환율 6%</th></tr></thead><tbody>
+<tr><td>5천만 원</td><td>월 166,667원</td><td>월 208,333원</td><td>월 250,000원</td></tr>
+<tr><td>1억 원</td><td>월 333,333원</td><td>월 416,667원</td><td>월 500,000원</td></tr>
+<tr><td>2억 원</td><td>월 666,667원</td><td>월 833,333원</td><td>월 1,000,000원</td></tr>
+</tbody></table>
+<p>반대로 월세를 보증금으로 바꿀 때는 <b>보증금 = 월세 × 12 ÷ 전환율</b>이에요. 월 50만 원을 전환율 5%로 바꾸면 보증금 1억 2천만 원이에요.</p>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1229/b08_jeonwol_summary.jpg" alt="전월세 전환 핵심 정리" style="max-width:100%"></p>
+
+<h2>2. 법정 상한은 언제 적용돼요?</h2>
+<ul>
+<li><b>적용</b>: 계약 기간 중이나 계약을 갱신하면서 보증금 전부 또는 일부를 월세로 바꿀 때 (주택임대차보호법 제7조의2).</li>
+<li><b>상한</b>: 연 10%와 '한국은행 기준금리 + 연 2%' 중 낮은 비율 (같은 법 시행령 제9조).</li>
+<li><b>새 계약</b>: 전혀 새로운 계약은 상한이 적용되지 않고 시장에서 정해져요. 이때도 지역 평균 전환율을 알면 협상에 도움이 돼요.</li>
+<li><b>초과분</b>: 상한을 넘겨 낸 월세는 돌려받을 수 있어요. 분쟁은 주택임대차분쟁조정위원회에 신청할 수 있어요.</li>
+</ul>
+
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 지역 평균 전환율은 어디서 봐요?</b><br>한국부동산원 부동산통계정보(R-ONE)에서 지역별 전월세전환율을 확인할 수 있어요.</p>
+<p><b>Q. 월세도 세액공제가 되나요?</b><br>요건을 갖춘 무주택 세대주 등은 월세 세액공제를 받을 수 있어요. 공제 한도는 2027년 1월 1일 이후 내는 월세부터 연 1,000만 원에서 1,400만 원으로 늘어나요.</p>
+<p style="font-size:13px;color:#666">※ 주택임대차보호법 제7조의2, 같은 법 시행령 제9조를 바탕으로 작성했어요. 원문은 국가법령정보센터에서 확인하세요. 참고용 계산기이며 법률 자문이 아니에요.</p>
