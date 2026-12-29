@@ -1,0 +1,32 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230/b14_saving_interest_title.jpg" alt="적금 이자 계산기" style="max-width:100%"></p>
+<p>매달 같은 금액을 넣는 <b>정기적금</b>은 처음 넣은 돈만 기간 전체 이자를 받고, 나중에 넣은 돈은 이자 기간이 짧아요. 그래서 연 4% 적금이라도 실제로 받는 이자는 원금 대비 그보다 훨씬 적어요. 아래에 넣으면 세전·세후 이자와 만기 수령액을 계산해 드려요.</p>
+<h2>적금 이자 계산기 (단리)</h2>
+<div style="border:2px solid #146446;border-radius:12px;padding:16px;max-width:580px;background:#f1faf6">
+<p><label>월 납입액 (만 원) <input type="number" id="svM" min="0" placeholder="예: 50" style="width:110px"></label></p>
+<p><label>연 금리 (%) <input type="number" id="svR" min="0" step="0.01" placeholder="예: 4" style="width:90px"></label> &nbsp; <label>기간 (개월) <input type="number" id="svN" min="1" placeholder="예: 12" style="width:80px"></label></p>
+<p><label><input type="checkbox" id="svFree"> 비과세 상품</label></p>
+<p><button type="button" id="svBtn2" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="svOut2" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">단리·매월 같은 날 납입 기준이에요. 우대금리 조건, 중도해지는 반영하지 않았어요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('svBtn2'); if(!b) return;
+ function won(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+ b.addEventListener('click',function(){
+  var m=parseFloat(document.getElementById('svM').value||'0')*10000, r=parseFloat(document.getElementById('svR').value||'0')/100, n=Math.round(parseFloat(document.getElementById('svN').value||'0')), f=document.getElementById('svFree').checked, o=document.getElementById('svOut2');
+  if(!(m>0)||!(r>0)||!(n>0)){o.textContent='납입액, 금리, 기간을 넣어 주세요.';return;}
+  var I=m*r/12*n*(n+1)/2, tax=f?0:Math.floor(I*0.154/10)*10, P=m*n;
+  o.innerHTML='원금 '+won(P)+'<br>세전 이자 '+won(I)+'<br>세금 '+(f?'0원 (비과세)':won(tax)+' (15.4%)')+'<br><b>만기 수령액 약 '+won(P+I-tax)+'</b><br>원금 대비 실제 수익률 약 '+(Math.round((I-tax)/P*10000)/100)+'%';
+ });
+})();
+</script>
+<h2>1. 예시: 월 50만 원, 연 4%, 12개월</h2>
+<ul><li>원금 600만 원</li><li>세전 이자 130,000원 (50만 × 4% ÷ 12 × 78)</li><li>세금 15.4% 20,020원</li><li><b>만기 수령액 약 6,109,980원</b> (원금 대비 약 1.83%)</li></ul>
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230/b14_saving_interest_summary.jpg" alt="적금 이자 보는 법" style="max-width:100%"></p>
+<h2>2. 적금 vs 예금</h2>
+<p>같은 금리라면 목돈을 처음부터 넣는 <b>예금</b>이 이자가 더 많아요. 적금은 돈을 모으는 습관을 만드는 용도로, 목돈이 있다면 예금과 나눠 두는 게 일반적이에요.</p>
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 15.4%는 왜 떼요?</b><br>이자소득세 14%와 지방소득세 1.4%를 합친 거예요. 은행이 이자를 줄 때 미리 떼요.</p>
+<p><b>Q. 이자를 늦게 넣으면 줄어드나요?</b><br>납입일을 미루면 그 회차의 이자 기간이 짧아져 이자가 줄 수 있어요. 상품마다 규정이 달라요.</p>
+<p style="font-size:13px;color:#666">※ 단리 정기적금 일반 계산식과 이자소득 원천징수세율(15.4%)로 만든 참고용 계산기예요. 투자 권유가 아니에요.</p>

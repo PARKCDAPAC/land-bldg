@@ -1,0 +1,40 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230/b16_annual_leave_title.jpg" alt="연차 계산기" style="max-width:100%"></p>
+<p>연차는 입사 첫해에는 <b>1개월 개근할 때마다 1일</b>(최대 11일)씩 생기고, 1년 동안 80% 이상 출근하면 <b>15일</b>이 생겨요. 3년 이상 근무하면 <b>2년마다 1일씩 늘어 최대 25일</b>까지예요. 입사일과 기준일을 넣으면 근속 기준 연차를 계산해 드려요.</p>
+<h2>연차 계산기 (입사일 기준)</h2>
+<div style="border:2px solid #6e3c14;border-radius:12px;padding:16px;max-width:580px;background:#fcf6f0">
+<p><label>입사일 <input type="date" id="alIn"></label> &nbsp; <label>기준일 <input type="date" id="alAt"></label></p>
+<p><button type="button" id="alBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="alOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">모두 개근·80% 이상 출근한 경우를 가정했어요. 회계연도 기준으로 운영하는 회사는 다를 수 있어요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('alBtn'); if(!b) return;
+ b.addEventListener('click',function(){
+  var i=new Date(document.getElementById('alIn').value), a=new Date(document.getElementById('alAt').value||new Date()), o=document.getElementById('alOut');
+  if(isNaN(i)){o.textContent='입사일을 넣어 주세요.';return;}
+  var months=(a.getFullYear()-i.getFullYear())*12+(a.getMonth()-i.getMonth())-(a.getDate()<i.getDate()?1:0);
+  var yrs=Math.floor(months/12);
+  if(yrs<1){o.innerHTML='근속 '+months+'개월 → 지금까지 생긴 연차 <b>'+Math.min(months,11)+'일</b> (1개월 개근마다 1일, 최대 11일)';return;}
+  var d=Math.min(15+Math.floor((yrs-1)/2),25);
+  o.innerHTML='근속 '+yrs+'년 → 이번 해 연차 <b>'+d+'일</b>';
+ });
+})();
+</script>
+<h2>1. 근속연수별 연차</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>근속</th><th>연차</th></tr></thead><tbody>
+<tr><td>1년 미만</td><td>1개월 개근마다 1일 (최대 11일)</td></tr>
+<tr><td>1년 이상~3년 미만</td><td>15일</td></tr>
+<tr><td>3년 이상</td><td>16일</td></tr>
+<tr><td>5년 이상</td><td>17일</td></tr>
+<tr><td>11년 이상</td><td>20일</td></tr>
+<tr><td>21년 이상</td><td>25일 (최대)</td></tr>
+</tbody></table>
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230/b16_annual_leave_summary.jpg" alt="연차 기준 정리" style="max-width:100%"></p>
+<h2>2. 알아둘 점</h2>
+<ul>
+<li><b>5인 미만 사업장</b>은 연차 규정이 적용되지 않아요.</li>
+<li><b>못 쓴 연차</b>는 원칙적으로 연차수당(1일 통상임금 × 남은 일수) 대상이에요. 단, 회사가 법에 맞게 사용촉진을 했다면 수당이 없을 수 있어요.</li>
+<li>1년 계약직이 1년을 채우고 끝나면 최대 11일분만 인정된다는 대법원 판례와 고용노동부 해석이 있어요.</li>
+</ul>
+<p style="font-size:13px;color:#666">※ 근로기준법 제60조·제61조를 바탕으로 만든 참고용 계산기예요. 회사 취업규칙과 다를 수 있어요. 노무 자문이 아니에요.</p>

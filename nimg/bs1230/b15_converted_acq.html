@@ -1,0 +1,35 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230/b15_converted_acq_title.jpg" alt="환산취득가액 계산기" style="max-width:100%"></p>
+<p>오래전에 산 집이나 땅을 팔 때 <b>매매계약서가 없어 취득가액을 알 수 없으면</b>, 양도가액에 '취득 당시 기준시가 ÷ 양도 당시 기준시가' 비율을 곱해 취득가액을 추정해요. 이것을 <b>환산취득가액</b>이라고 해요.</p>
+<h2>환산취득가액 계산기</h2>
+<div style="border:2px solid #5a285a;border-radius:12px;padding:16px;max-width:580px;background:#faf3fa">
+<p><label>양도가액 (만 원) <input type="number" id="caS" min="0" placeholder="예: 70000" style="width:140px"></label></p>
+<p><label>취득 당시 기준시가 (만 원) <input type="number" id="caA" min="0" placeholder="예: 12000" style="width:140px"></label></p>
+<p><label>양도 당시 기준시가 (만 원) <input type="number" id="caB" min="0" placeholder="예: 40000" style="width:140px"></label></p>
+<p><button type="button" id="caBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="caOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">토지·주택 기본 공식이에요. 토지와 건물을 나눠 계산해야 하는 경우, 세율·공제는 반영하지 않았어요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('caBtn'); if(!b) return;
+ function won(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+ b.addEventListener('click',function(){
+  var S=parseFloat(document.getElementById('caS').value||'0')*1e4, A=parseFloat(document.getElementById('caA').value||'0')*1e4, B=parseFloat(document.getElementById('caB').value||'0')*1e4, o=document.getElementById('caOut');
+  if(!(S>0)||!(A>0)||!(B>0)){o.textContent='세 값을 모두 넣어 주세요.';return;}
+  var acq=S*A/B, exp=A*0.03;
+  o.innerHTML='환산취득가액 <b>'+won(acq)+'</b><br>필요경비 개산공제(취득 기준시가 × 3%) '+won(exp)+'<br>양도차익(추정) 약 '+won(S-acq-exp);
+ });
+})();
+</script>
+<h2>1. 계산 예시</h2>
+<p>양도가액 7억 원, 취득 당시 기준시가 1억 2천만 원, 양도 당시 기준시가 4억 원이면</p>
+<ul><li>환산취득가액 = 7억 × 1.2억 ÷ 4억 = <b>2억 1천만 원</b></li><li>개산공제 = 1.2억 × 3% = 360만 원</li><li>양도차익(추정) = 7억 − 2.1억 − 360만 = 약 4억 8,640만 원</li></ul>
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230/b15_converted_acq_summary.jpg" alt="환산취득가액 핵심" style="max-width:100%"></p>
+<h2>2. 꼭 알아둘 점</h2>
+<ul>
+<li><b>실제 취득가액이 원칙</b>: 계약서·영수증 등 증빙이 있으면 그 금액을 써야 해요.</li>
+<li><b>건물 신축·증축 후 5년 안에 양도</b>하면서 환산가액(또는 감정가액)을 쓰면 건물분 환산가액의 5% 가산세가 붙을 수 있어요.</li>
+<li><b>감정가액</b>: 취득 당시 시점의 감정평가액으로 취득가액을 정할 수도 있어요(소급감정).</li>
+</ul>
+<div style="background:#fff8e1;border-left:5px solid #f0b400;padding:12px 14px;margin:16px 0"><b>현직 감정평가사 한마디</b><br>기준시가 비율이 지역 시세 흐름과 많이 다르면, 환산취득가액이 실제보다 낮게 나와 양도세가 커지는 경우가 있어요. 금액이 크다면 소급감정과 비교해 보고 유리한 방법을 세무사와 함께 정하세요.</div>
+<p style="font-size:13px;color:#666">※ 소득세법 제97조·제114조, 같은 법 시행령 제163조·제176조의2를 바탕으로 만든 참고용 계산기예요. 실제 신고는 세무사와 상의하세요. 세무 자문이 아니에요.</p>
