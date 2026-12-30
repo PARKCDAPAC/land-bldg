@@ -1,0 +1,31 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230b/b18_price_per_pyeong_title.jpg" alt="평당가 계산기" style="max-width:100%"></p>
+<p>평당가는 <b>가격 ÷ 면적(평)</b>이에요. 그런데 같은 아파트라도 <b>전용면적</b>으로 나누느냐 <b>공급면적</b>으로 나누느냐에 따라 평당가가 30% 가까이 달라져요. 아래 계산기는 두 기준을 함께 보여 줘요.</p>
+<h2>평당가 계산기</h2>
+<div style="border:2px solid #284678;border-radius:12px;padding:16px;max-width:580px;background:#f2f5fc">
+<p><label>매매가 (만 원) <input type="number" id="ppP" min="0" placeholder="예: 120000" style="width:140px"></label></p>
+<p><label>전용면적 (㎡) <input type="number" id="ppE" min="0" step="0.01" placeholder="예: 84.97" style="width:110px"></label> &nbsp; <label>공급면적 (㎡, 선택) <input type="number" id="ppS" min="0" step="0.01" placeholder="예: 112.4" style="width:110px"></label></p>
+<p><button type="button" id="ppBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="ppOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">1평 = 400/121㎡로 계산해요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('ppBtn'); if(!b) return;
+ var K=400/121; function man(v){return Math.round(v).toLocaleString('ko-KR')+'만 원';}
+ b.addEventListener('click',function(){
+  var P=parseFloat(document.getElementById('ppP').value||'0'), E=parseFloat(document.getElementById('ppE').value||'0'), S=parseFloat(document.getElementById('ppS').value||'0'), o=document.getElementById('ppOut');
+  if(!(P>0)||!(E>0)){o.textContent='매매가와 전용면적을 넣어 주세요.';return;}
+  var s='전용 기준: ㎡당 '+man(P/E)+', <b>평당 '+man(P/(E/K))+'</b>';
+  if(S>0) s+='<br>공급 기준: ㎡당 '+man(P/S)+', <b>평당 '+man(P/(S/K))+'</b>';
+  o.innerHTML=s;
+ });
+})();
+</script>
+<h2>1. 예시: 12억 원, 전용 84.97㎡ / 공급 112.4㎡</h2>
+<ul><li>전용 기준 평당가 약 4,669만 원</li><li>공급 기준 평당가 약 3,529만 원</li></ul>
+<p>뉴스나 광고에서 말하는 '평당 ○천만 원'은 공급면적 기준인 경우가 많아요. 비교할 때는 꼭 같은 기준끼리 맞추세요.</p>
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230b/b18_price_per_pyeong_summary.jpg" alt="평당가 비교 요령" style="max-width:100%"></p>
+<h2>2. 평당가만으로 비교하면 안 되는 이유</h2>
+<ul><li>층·향·조망, 단지 규모, 연식에 따라 같은 동네라도 단가가 달라요.</li><li>작은 평형은 평당가가 높게 나오는 경향이 있어요.</li></ul>
+<div style="background:#fff8e1;border-left:5px solid #f0b400;padding:12px 14px;margin:16px 0"><b>현직 감정평가사 한마디</b><br>감정평가에서도 비교 사례를 쓸 때 면적 기준을 맞추고, 층·향·연식 같은 차이를 따로 보정해요. 평당가는 출발점일 뿐, 결론은 비슷한 조건의 실거래가끼리 비교해서 내는 게 안전해요.</div>
+<p style="font-size:13px;color:#666">※ 참고용 계산기예요. 면적은 분양공고·건축물대장 값을 쓰세요.</p>

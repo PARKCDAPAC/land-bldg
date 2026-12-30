@@ -1,0 +1,36 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230b/b19_far_bcr_title.jpg" alt="용적률 건폐율 계산기" style="max-width:100%"></p>
+<p><b>건폐율</b>은 땅 위에 건물이 덮는 비율(건축면적 ÷ 대지면적), <b>용적률</b>은 땅 대비 건물 전체 바닥면적 비율(연면적 ÷ 대지면적)이에요. 땅에 얼마나 크게 지을 수 있는지를 정하는 숫자라 재건축·신축 검토 때 가장 먼저 봐요.</p>
+<h2>용적률·건폐율 계산기</h2>
+<div style="border:2px solid #3c5a28;border-radius:12px;padding:16px;max-width:580px;background:#f4faf0">
+<p><label>대지면적 (㎡) <input type="number" id="faL" min="0" placeholder="예: 330" style="width:110px"></label></p>
+<p><label>건축면적 (㎡) <input type="number" id="faB" min="0" placeholder="예: 190" style="width:110px"></label></p>
+<p><label>용적률 산정용 연면적 (㎡, 지하층·주차장 제외) <input type="number" id="faF" min="0" placeholder="예: 650" style="width:110px"></label></p>
+<p><button type="button" id="faBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="faOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">면적은 건축물대장·토지대장 값을 쓰세요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('faBtn'); if(!b) return;
+ b.addEventListener('click',function(){
+  var L=parseFloat(document.getElementById('faL').value||'0'), B=parseFloat(document.getElementById('faB').value||'0'), F=parseFloat(document.getElementById('faF').value||'0'), o=document.getElementById('faOut');
+  if(!(L>0)){o.textContent='대지면적을 넣어 주세요.';return;}
+  var s=''; if(B>0) s+='건폐율 <b>'+(B/L*100).toFixed(1)+'%</b><br>'; if(F>0) s+='용적률 <b>'+(F/L*100).toFixed(1)+'%</b>';
+  o.innerHTML=s||'건축면적이나 연면적을 넣어 주세요.';
+ });
+})();
+</script>
+<h2>1. 용도지역별 법정 상한 (국토계획법 시행령)</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>용도지역</th><th>건폐율 상한</th><th>용적률 상한</th></tr></thead><tbody>
+<tr><td>제1종 일반주거</td><td>60%</td><td>100~200%</td></tr>
+<tr><td>제2종 일반주거</td><td>60%</td><td>100~250%</td></tr>
+<tr><td>제3종 일반주거</td><td>50%</td><td>100~300%</td></tr>
+<tr><td>준주거</td><td>70%</td><td>200~500%</td></tr>
+<tr><td>일반상업</td><td>80%</td><td>200~1,300%</td></tr>
+</tbody></table>
+<p>실제 적용 한도는 시·군 조례로 이 범위 안에서 더 낮게 정해져 있는 경우가 많아요. 내 땅의 용도지역은 '토지이음'에서 주소로 확인할 수 있어요.</p>
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230b/b19_far_bcr_summary.jpg" alt="용적률 건폐율 핵심" style="max-width:100%"></p>
+<h2>2. 재건축에서 왜 중요해요?</h2>
+<p>지금 건물의 용적률이 낮고 조례상 한도가 높을수록 새로 지을 수 있는 면적이 늘어나, 일반분양 물량과 사업성이 좋아져요.</p>
+<div style="background:#fff8e1;border-left:5px solid #f0b400;padding:12px 14px;margin:16px 0"><b>현직 감정평가사 한마디</b><br>땅값을 평가할 때도 같은 면적이라면 더 크게 지을 수 있는 땅의 가치가 높아요. 다만 용적률 상한까지 꼭 다 지을 수 있는 건 아니라서, 도로·일조·주차 기준까지 함께 봐야 해요.</div>
+<p style="font-size:13px;color:#666">※ 건축법 제55조·제56조, 국토의 계획 및 이용에 관한 법률 시행령 제84조·제85조를 바탕으로 만든 참고용 계산기예요.</p>

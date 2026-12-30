@@ -1,0 +1,33 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230b/b20_rental_yield_title.jpg" alt="임대수익률 계산기" style="max-width:100%"></p>
+<p>임대수익률은 보통 <b>1년 월세 합계 ÷ (매입가 − 보증금)</b>으로 계산해요. 광고에 나오는 수익률은 취득세·중개보수·공실을 빼고 계산한 경우가 많아서, 실제 비용을 넣어 다시 계산해 보는 게 중요해요.</p>
+<h2>임대수익률 계산기</h2>
+<div style="border:2px solid #644614;border-radius:12px;padding:16px;max-width:580px;background:#fcf8f0">
+<p><label>매입가 (만 원) <input type="number" id="ryP" min="0" placeholder="예: 25000" style="width:130px"></label> &nbsp; <label>보증금 (만 원) <input type="number" id="ryD" min="0" placeholder="예: 1000" style="width:110px"></label></p>
+<p><label>월세 (만 원) <input type="number" id="ryR" min="0" placeholder="예: 100" style="width:90px"></label> &nbsp; <label>부대비용(취득세·중개보수 등, 만 원) <input type="number" id="ryC" min="0" value="0" style="width:100px"></label></p>
+<p><label>대출금 (만 원) <input type="number" id="ryL" min="0" value="0" style="width:110px"></label> &nbsp; <label>대출 금리 (%) <input type="number" id="ryI" min="0" step="0.01" value="0" style="width:80px"></label></p>
+<p><button type="button" id="ryBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="ryOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">세전·공실 없음 기준이에요. 관리비·수선비·보유세는 반영하지 않았어요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('ryBtn'); if(!b) return;
+ function man(v){return (Math.round(v*10)/10).toLocaleString('ko-KR')+'만 원';}
+ b.addEventListener('click',function(){
+  var g=function(id){return parseFloat(document.getElementById(id).value||'0')||0;};
+  var P=g('ryP'),D=g('ryD'),R=g('ryR'),C=g('ryC'),L=g('ryL'),I=g('ryI'),o=document.getElementById('ryOut');
+  if(!(P>0)||!(R>0)){o.textContent='매입가와 월세를 넣어 주세요.';return;}
+  var inv=P-D+C-L, y=R*12, it=L*I/100;
+  if(!(inv>0)){o.textContent='실투자금이 0 이하예요. 입력값을 확인해 주세요.';return;}
+  o.innerHTML='실투자금 '+man(inv)+'<br>연 월세 '+man(y)+(it>0?' − 연 이자 '+man(it):'')+'<br><b>연 수익률 약 '+((y-it)/inv*100).toFixed(2)+'%</b>';
+ });
+})();
+</script>
+<h2>1. 예시</h2>
+<p>매입가 2억 5천만 원, 보증금 1천만 원, 월세 100만 원, 부대비용 1,200만 원, 대출 없음</p>
+<ul><li>실투자금 = 25,000 − 1,000 + 1,200 = 25,200만 원</li><li>연 월세 1,200만 원</li><li><b>연 수익률 약 4.76%</b> (부대비용을 빼고 보면 5.0%로 보여요)</li></ul>
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230b/b20_rental_yield_summary.jpg" alt="수익률 볼 때 주의" style="max-width:100%"></p>
+<h2>2. 수익률 광고 볼 때 주의</h2>
+<ul><li>공실 기간(1년에 1~2개월만 비어도 수익률이 크게 떨어져요)</li><li>관리비·수선비·재산세·종합소득세</li><li>'확정 수익 보장'은 기간과 보장 주체를 꼭 확인</li></ul>
+<div style="background:#fff8e1;border-left:5px solid #f0b400;padding:12px 14px;margin:16px 0"><b>현직 감정평가사 한마디</b><br>수익형 부동산은 수익률이 높아 보여도 되팔 때 가격이 잘 안 오르거나 오히려 떨어지는 경우가 많아요. 월세 수익과 함께 주변 매매 실거래가 흐름을 꼭 같이 보세요.</div>
+<p style="font-size:13px;color:#666">※ 일반적인 수익률 계산식으로 만든 참고용 계산기예요. 투자 권유가 아니에요.</p>
