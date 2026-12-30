@@ -1,36 +1,72 @@
 <p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230b/b19_far_bcr_title.jpg" alt="용적률 건폐율 계산기" style="max-width:100%"></p>
-<p><b>건폐율</b>은 땅 위에 건물이 덮는 비율(건축면적 ÷ 대지면적), <b>용적률</b>은 땅 대비 건물 전체 바닥면적 비율(연면적 ÷ 대지면적)이에요. 땅에 얼마나 크게 지을 수 있는지를 정하는 숫자라 재건축·신축 검토 때 가장 먼저 봐요.</p>
-<h2>용적률·건폐율 계산기</h2>
-<div style="border:2px solid #3c5a28;border-radius:12px;padding:16px;max-width:580px;background:#f4faf0">
-<p><label>대지면적 (㎡) <input type="number" id="faL" min="0" placeholder="예: 330" style="width:110px"></label></p>
-<p><label>건축면적 (㎡) <input type="number" id="faB" min="0" placeholder="예: 190" style="width:110px"></label></p>
-<p><label>용적률 산정용 연면적 (㎡, 지하층·주차장 제외) <input type="number" id="faF" min="0" placeholder="예: 650" style="width:110px"></label></p>
+<p><b>결론부터:</b> <b>건폐율</b> = 건축면적 ÷ 대지면적, <b>용적률</b> = 용적률 산정용 연면적 ÷ 대지면적이에요. 법정 상한은 국토계획법 시행령이 정하고, <b>실제 한도는 시·군 조례</b>가 더 낮게 정하는 경우가 많아요. 아래 계산기는 지금 건물의 비율과, 용도지역별로 <b>최대 얼마나 지을 수 있는지</b>를 함께 보여 줘요.</p>
+
+<h2>🧮 내 땅으로 계산해 보기</h2>
+<div style="border:2px solid #3c5a28;border-radius:12px;padding:16px;max-width:600px;background:#f4faf0">
+<p><label>대지면적 (㎡) <input type="number" id="faL" min="0" placeholder="예: 330" style="width:100px"></label> &nbsp; <label>용도지역 <select id="faZ"><option value="">선택 안 함</option><option value="60,150,60,200">제1종 일반주거</option><option value="60,200,60,250">제2종 일반주거</option><option value="50,250,50,300">제3종 일반주거</option><option value="60,400,70,500">준주거</option><option value="60,800,80,1300">일반상업</option></select></label></p>
+<p><label>건축면적 (㎡, 선택) <input type="number" id="faB" min="0" placeholder="예: 190" style="width:100px"></label> &nbsp; <label>용적률 산정용 연면적 (㎡, 선택) <input type="number" id="faF" min="0" placeholder="예: 650" style="width:100px"></label></p>
 <p><button type="button" id="faBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
-<div id="faOut" style="font-size:16px;line-height:1.7"></div>
-<p style="font-size:13px;color:#666;margin-top:8px">면적은 건축물대장·토지대장 값을 쓰세요. 입력값은 저장되지 않아요.</p>
+<div id="faOut" style="font-size:16px;line-height:1.8"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">용도지역 한도는 '서울시 조례 / 법정 상한' 예시예요. 내 땅의 실제 한도는 토지이음에서 확인하세요.</p>
 </div>
 <script>
 (function(){
  var b=document.getElementById('faBtn'); if(!b) return;
+ function n(v){return (Math.round(v*10)/10).toLocaleString('ko-KR');}
  b.addEventListener('click',function(){
-  var L=parseFloat(document.getElementById('faL').value||'0'), B=parseFloat(document.getElementById('faB').value||'0'), F=parseFloat(document.getElementById('faF').value||'0'), o=document.getElementById('faOut');
+  var g=function(id){return parseFloat(document.getElementById(id).value||'0')||0;};
+  var L=g('faL'),B=g('faB'),F=g('faF'),z=document.getElementById('faZ').value,o=document.getElementById('faOut');
   if(!(L>0)){o.textContent='대지면적을 넣어 주세요.';return;}
-  var s=''; if(B>0) s+='건폐율 <b>'+(B/L*100).toFixed(1)+'%</b><br>'; if(F>0) s+='용적률 <b>'+(F/L*100).toFixed(1)+'%</b>';
-  o.innerHTML=s||'건축면적이나 연면적을 넣어 주세요.';
+  var s=''; if(B>0) s+='지금 건폐율 <b>'+(B/L*100).toFixed(1)+'%</b><br>'; if(F>0) s+='지금 용적률 <b>'+(F/L*100).toFixed(1)+'%</b><br>';
+  if(z){var a=z.split(',').map(Number); s+='서울시 조례 기준 최대: 건축면적 <b>'+n(L*a[0]/100)+'㎡</b>, 연면적 <b>'+n(L*a[1]/100)+'㎡</b> (약 '+n(L*a[1]/100*121/400)+'평)<br>법정 상한 기준 최대: 건축면적 '+n(L*a[2]/100)+'㎡, 연면적 '+n(L*a[3]/100)+'㎡';
+   if(F>0) s+='<br>조례 기준으로 더 지을 수 있는 면적 약 <b>'+n(Math.max(L*a[1]/100-F,0))+'㎡</b>';}
+  o.innerHTML=s||'건축면적·연면적이나 용도지역을 넣어 주세요.';
  });
 })();
 </script>
-<h2>1. 용도지역별 법정 상한 (국토계획법 시행령)</h2>
-<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>용도지역</th><th>건폐율 상한</th><th>용적률 상한</th></tr></thead><tbody>
-<tr><td>제1종 일반주거</td><td>60%</td><td>100~200%</td></tr>
-<tr><td>제2종 일반주거</td><td>60%</td><td>100~250%</td></tr>
-<tr><td>제3종 일반주거</td><td>50%</td><td>100~300%</td></tr>
-<tr><td>준주거</td><td>70%</td><td>200~500%</td></tr>
-<tr><td>일반상업</td><td>80%</td><td>200~1,300%</td></tr>
+
+<h2>1. 건폐율과 용적률은 무엇이 다른가요?</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse;max-width:100%"><thead><tr><th>구분</th><th>계산식</th><th>의미</th></tr></thead><tbody>
+<tr><td>건폐율</td><td>건축면적 ÷ 대지면적</td><td>땅을 위에서 봤을 때 건물이 덮는 비율 (마당·주차 공간과 관련)</td></tr>
+<tr><td>용적률</td><td>지상층 연면적 ÷ 대지면적</td><td>땅 대비 건물 전체 바닥면적 (얼마나 크게·높게 짓는지)</td></tr>
 </tbody></table>
-<p>실제 적용 한도는 시·군 조례로 이 범위 안에서 더 낮게 정해져 있는 경우가 많아요. 내 땅의 용도지역은 '토지이음'에서 주소로 확인할 수 있어요.</p>
+<p>건폐율 50%·용적률 250%라면, 땅의 절반 위에 5층 정도까지 지을 수 있다는 뜻이에요(층마다 같은 면적일 때).</p>
+
+<h2>2. 용도지역별 한도는 얼마인가요?</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse;max-width:100%"><thead><tr><th>용도지역</th><th>건폐율 (서울 조례 / 법정 상한)</th><th>용적률 (서울 조례 / 법정 범위)</th></tr></thead><tbody>
+<tr><td>제1종 일반주거</td><td>60% / 60%</td><td>150% / 100~200%</td></tr>
+<tr><td>제2종 일반주거</td><td>60% / 60%</td><td>200% / 100~250%</td></tr>
+<tr><td>제3종 일반주거</td><td>50% / 50%</td><td>250% / 100~300%</td></tr>
+<tr><td>준주거</td><td>60% / 70%</td><td>400% / 200~500%</td></tr>
+<tr><td>일반상업</td><td>60% / 80%</td><td>800% / 200~1,300%</td></tr>
+</tbody></table>
+<p>서울 외 지역은 각 시·군 도시계획 조례를 확인해야 해요. 지구단위계획이 있는 곳은 그 계획이 따로 정한 한도가 우선해요.</p>
 <p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230b/b19_far_bcr_summary.jpg" alt="용적률 건폐율 핵심" style="max-width:100%"></p>
-<h2>2. 재건축에서 왜 중요해요?</h2>
-<p>지금 건물의 용적률이 낮고 조례상 한도가 높을수록 새로 지을 수 있는 면적이 늘어나, 일반분양 물량과 사업성이 좋아져요.</p>
-<div style="background:#fff8e1;border-left:5px solid #f0b400;padding:12px 14px;margin:16px 0"><b>현직 감정평가사 한마디</b><br>땅값을 평가할 때도 같은 면적이라면 더 크게 지을 수 있는 땅의 가치가 높아요. 다만 용적률 상한까지 꼭 다 지을 수 있는 건 아니라서, 도로·일조·주차 기준까지 함께 봐야 해요.</div>
-<p style="font-size:13px;color:#666">※ 건축법 제55조·제56조, 국토의 계획 및 이용에 관한 법률 시행령 제84조·제85조를 바탕으로 만든 참고용 계산기예요.</p>
+
+<h2>3. 예시로 보면</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse;max-width:100%"><thead><tr><th>상황</th><th>계산</th><th>결과</th></tr></thead><tbody>
+<tr><td>서울 2종, 대지 330㎡(약 100평) 신축</td><td>330 × 200%</td><td>연면적 최대 660㎡(약 200평), 건축면적 최대 198㎡</td></tr>
+<tr><td>지금 건물 연면적 450㎡</td><td>450 ÷ 330</td><td>용적률 136% → 조례상 약 210㎡ 더 지을 여지</td></tr>
+<tr><td>3종 아파트, 기존 용적률 180%</td><td>250% − 180%</td><td>약 70%p 여유 → 늘어난 면적이 일반분양 재원</td></tr>
+</tbody></table>
+
+<h2>4. 이럴 땐 계산이 달라져요</h2>
+<ol>
+<li><b>용적률에서 빠지는 면적</b>: 지하층, 지상 주차장, 주민공동시설, 피난안전구역 등은 연면적에 있어도 용적률 계산에서 빠져요. 건축물대장의 '용적률 산정용 연면적'을 쓰세요.</li>
+<li><b>대지면적이 줄어드는 경우</b>: 도로 폭이 4m가 안 되면 건축선이 물러나 그만큼 대지면적에서 빠져요. 토지대장 면적보다 작아질 수 있어요.</li>
+<li><b>인센티브</b>: 공공기여(기부채납), 친환경 인증 등이 있으면 용적률을 올려 주는 제도가 있어요.</li>
+<li><b>다른 규제</b>: 일조권 높이 제한(정북 방향), 주차대수, 고도지구 때문에 용적률 한도까지 다 못 짓는 경우가 흔해요.</li>
+</ol>
+
+<h2>5. 감정평가사는 이 숫자를 어떻게 보나요?</h2>
+<p>토지 감정평가는 그 땅을 <b>가장 효율적으로 쓸 수 있는 상태(최유효이용)</b>를 기준으로 해요. 그래서 같은 제2종 일반주거라도 도로가 넓고 모양이 반듯해 용적률을 다 쓸 수 있는 땅과, 좁은 골목 안 자투리땅은 가치가 크게 달라요.</p>
+<div style="background:#fff8e1;border-left:5px solid #f0b400;padding:12px 14px;margin:16px 0"><b>현직 감정평가사 한마디</b><br>용적률 상한은 '지을 수 있는 최대치'이지 '지을 수 있는 면적'이 아니에요. 매입 전에 건축사에게 간단한 가설계(볼륨 검토)를 받아 보면, 도로·일조·주차 조건을 넣었을 때 실제로 나오는 연면적을 알 수 있어요. 땅값 협상에서도 이 숫자가 가장 설득력 있는 근거가 돼요.</div>
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 내 땅 용도지역은 어디서 확인하나요?</b><br>국토교통부 '토지이음'에서 주소를 넣으면 토지이용계획확인서에 용도지역·지구단위계획이 나와요.</p>
+<p><b>Q. 다락·발코니도 면적에 들어가나요?</b><br>기준을 넘는 다락이나 확장한 발코니는 바닥면적에 들어갈 수 있어요. 건축물대장 면적을 기준으로 보세요.</p>
+<p><b>Q. 용적률이 높으면 재건축이 무조건 유리한가요?</b><br>기존 용적률이 이미 높으면 더 지을 여지가 적어 오히려 사업성이 떨어져요. '조례 한도 − 기존 용적률'이 클수록 유리해요.</p>
+<p><b>Q. 건폐율을 넘겨 지은 건물은 어떻게 되나요?</b><br>위반건축물로 이행강제금 대상이 되고, 대출·매매 때 불리할 수 있어요. 건축물대장의 '위반건축물' 표시를 확인하세요.</p>
+<p><b>Q. 평으로 바꾸려면요?</b><br>1평 = 3.3058㎡예요. <a href="https://www.parules.com/2026/12/blog-post.html">평수 계산기</a>로 바로 바꿀 수 있어요.</p>
+<div style="border:2px dashed #999;border-radius:10px;padding:14px;margin:18px 0"><b>🖨️ 한 장 요약 · 용적률·건폐율</b><ul><li>건폐율 = 건축면적 ÷ 대지면적</li><li>용적률 = 산정용 연면적 ÷ 대지면적 (지하·주차장 제외)</li><li>실제 한도는 조례·지구단위계획이 결정</li><li>도로·일조·주차 때문에 상한까지 못 짓는 경우 많음</li><li>매입 전 토지이음 확인 + 가설계 검토</li></ul></div><h2>함께 쓰면 좋은 계산기</h2><ul><li><a href="https://www.parules.com/2026/12/blog-post.html">평수 계산기</a></li><li><a href="https://www.parules.com/2026/12/blog-post_123.html">평당가 계산기</a></li><li><a href="https://www.parules.com/2026/12/aacquisition-tax-calculator.html">취득세 계산기</a></li><li><a href="https://www.parules.com/2026/12/blog-post_404.html">감정평가 수수료 계산기</a></li></ul>
+<p style="font-size:13px;color:#666">※ 건축법 제55조·제56조, 국토의 계획 및 이용에 관한 법률 시행령 제84조·제85조, 서울특별시 도시계획 조례를 바탕으로 만든 참고용 계산기예요.</p>

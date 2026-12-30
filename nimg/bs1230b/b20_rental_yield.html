@@ -1,13 +1,15 @@
 <p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230b/b20_rental_yield_title.jpg" alt="임대수익률 계산기" style="max-width:100%"></p>
-<p>임대수익률은 보통 <b>1년 월세 합계 ÷ (매입가 − 보증금)</b>으로 계산해요. 광고에 나오는 수익률은 취득세·중개보수·공실을 빼고 계산한 경우가 많아서, 실제 비용을 넣어 다시 계산해 보는 게 중요해요.</p>
-<h2>임대수익률 계산기</h2>
-<div style="border:2px solid #644614;border-radius:12px;padding:16px;max-width:580px;background:#fcf8f0">
-<p><label>매입가 (만 원) <input type="number" id="ryP" min="0" placeholder="예: 25000" style="width:130px"></label> &nbsp; <label>보증금 (만 원) <input type="number" id="ryD" min="0" placeholder="예: 1000" style="width:110px"></label></p>
-<p><label>월세 (만 원) <input type="number" id="ryR" min="0" placeholder="예: 100" style="width:90px"></label> &nbsp; <label>부대비용(취득세·중개보수 등, 만 원) <input type="number" id="ryC" min="0" value="0" style="width:100px"></label></p>
-<p><label>대출금 (만 원) <input type="number" id="ryL" min="0" value="0" style="width:110px"></label> &nbsp; <label>대출 금리 (%) <input type="number" id="ryI" min="0" step="0.01" value="0" style="width:80px"></label></p>
+<p><b>결론부터:</b> 임대수익률은 '1년 월세 ÷ 매입가'(표면수익률)로 보면 높아 보이지만, <b>취득세·중개보수·공실·보유비용·대출이자</b>를 넣은 <b>실투자금 대비 순수익률</b>로 다시 계산하면 보통 <b>1%p 안팎</b> 낮아져요. 아래 계산기에 실제 비용을 넣어 확인해 보세요.</p>
+
+<h2>🧮 내 숫자로 계산해 보기</h2>
+<div style="border:2px solid #644614;border-radius:12px;padding:16px;max-width:600px;background:#fcf8f0">
+<p><label>매입가 (만 원) <input type="number" id="ryP" min="0" placeholder="예: 25000" style="width:120px"></label> &nbsp; <label>보증금 (만 원) <input type="number" id="ryD" min="0" placeholder="예: 1000" style="width:100px"></label></p>
+<p><label>월세 (만 원) <input type="number" id="ryR" min="0" placeholder="예: 100" style="width:80px"></label> &nbsp; <label>부대비용(취득세·중개·법무, 만 원) <input type="number" id="ryC" min="0" value="0" style="width:90px"></label></p>
+<p><label>1년 중 공실 (개월) <input type="number" id="ryV" min="0" max="12" value="0" style="width:60px"></label> &nbsp; <label>연 보유비용(재산세·수선·공실 관리비, 만 원) <input type="number" id="ryH" min="0" value="0" style="width:80px"></label></p>
+<p><label>대출금 (만 원) <input type="number" id="ryL" min="0" value="0" style="width:100px"></label> &nbsp; <label>대출 금리 (%) <input type="number" id="ryI" min="0" step="0.01" value="0" style="width:70px"></label></p>
 <p><button type="button" id="ryBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
-<div id="ryOut" style="font-size:16px;line-height:1.7"></div>
-<p style="font-size:13px;color:#666;margin-top:8px">세전·공실 없음 기준이에요. 관리비·수선비·보유세는 반영하지 않았어요. 입력값은 저장되지 않아요.</p>
+<div id="ryOut" style="font-size:16px;line-height:1.8"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">세전 기준이에요. 종합소득세는 반영하지 않았어요. 입력값은 저장되지 않아요.</p>
 </div>
 <script>
 (function(){
@@ -15,19 +17,56 @@
  function man(v){return (Math.round(v*10)/10).toLocaleString('ko-KR')+'만 원';}
  b.addEventListener('click',function(){
   var g=function(id){return parseFloat(document.getElementById(id).value||'0')||0;};
-  var P=g('ryP'),D=g('ryD'),R=g('ryR'),C=g('ryC'),L=g('ryL'),I=g('ryI'),o=document.getElementById('ryOut');
+  var P=g('ryP'),D=g('ryD'),R=g('ryR'),C=g('ryC'),V=Math.min(g('ryV'),12),H=g('ryH'),L=g('ryL'),I=g('ryI'),o=document.getElementById('ryOut');
   if(!(P>0)||!(R>0)){o.textContent='매입가와 월세를 넣어 주세요.';return;}
-  var inv=P-D+C-L, y=R*12, it=L*I/100;
+  var inv=P-D+C-L, it=L*I/100, inc=R*(12-V), net=inc-H-it;
   if(!(inv>0)){o.textContent='실투자금이 0 이하예요. 입력값을 확인해 주세요.';return;}
-  o.innerHTML='실투자금 '+man(inv)+'<br>연 월세 '+man(y)+(it>0?' − 연 이자 '+man(it):'')+'<br><b>연 수익률 약 '+((y-it)/inv*100).toFixed(2)+'%</b>';
+  o.innerHTML='표면수익률(월세×12÷매입가) <b>'+(R*12/P*100).toFixed(2)+'%</b><br>실투자금 '+man(inv)+' · 연 순수입 '+man(net)+'<br>실투자 대비 <b style="font-size:18px">순수익률 '+(net/inv*100).toFixed(2)+'%</b>';
  });
 })();
 </script>
-<h2>1. 예시</h2>
-<p>매입가 2억 5천만 원, 보증금 1천만 원, 월세 100만 원, 부대비용 1,200만 원, 대출 없음</p>
-<ul><li>실투자금 = 25,000 − 1,000 + 1,200 = 25,200만 원</li><li>연 월세 1,200만 원</li><li><b>연 수익률 약 4.76%</b> (부대비용을 빼고 보면 5.0%로 보여요)</li></ul>
+
+<h2>1. 수익률은 몇 가지로 계산하나요?</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse;max-width:100%"><thead><tr><th>구분</th><th>계산식</th><th>쓰는 곳</th></tr></thead><tbody>
+<tr><td>표면수익률</td><td>월세 × 12 ÷ 매입가</td><td>분양 광고·중개 안내</td></tr>
+<tr><td>실투자 수익률</td><td>월세 × 12 ÷ (매입가 − 보증금 + 부대비용 − 대출)</td><td>내 돈 대비 수익</td></tr>
+<tr><td>순수익률</td><td>(월세 수입 − 공실 − 보유비용 − 이자) ÷ 실투자금</td><td>실제 손에 남는 비율</td></tr>
+</tbody></table>
+<p>같은 물건이라도 어떤 식을 쓰느냐에 따라 1~2%p가 쉽게 차이 나요. 광고의 '수익률 6%'가 어느 식인지 먼저 물어보세요.</p>
+
+<h2>2. 예시 3가지로 비교해 보면</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse;max-width:100%"><thead><tr><th></th><th>A 오피스텔</th><th>B 상가(대출 포함)</th><th>C 다세대(주택)</th></tr></thead><tbody>
+<tr><td>매입가 / 보증금 / 월세</td><td>2억 5천 / 1천 / 100만</td><td>5억 / 5천 / 220만</td><td>1억 8천 / 2천 / 65만</td></tr>
+<tr><td>부대비용</td><td>1,300만 (취득세 4.6% 등)</td><td>2,600만 (취득세 4.6% 등)</td><td>280만 (취득세 1% 등)</td></tr>
+<tr><td>공실 / 연 보유비용</td><td>1개월 / 60만</td><td>2개월 / 150만</td><td>0개월 / 40만</td></tr>
+<tr><td>대출</td><td>없음</td><td>2억 5천, 4.5% (연 이자 1,125만)</td><td>없음</td></tr>
+<tr><td>표면수익률</td><td>4.80%</td><td>5.28%</td><td>4.33%</td></tr>
+<tr><td><b>실투자 순수익률</b></td><td><b>약 4.11%</b></td><td><b>약 4.09%</b> (공실 없으면 6.04%)</td><td><b>약 4.55%</b></td></tr>
+</tbody></table>
+<p>B 상가는 대출 덕분에 실투자금이 줄어 수익률이 커 보이지만, <b>공실 2개월</b>만으로 6%대에서 4%대로 떨어져요. 대출을 낀 물건일수록 공실에 훨씬 민감해요.</p>
 <p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1230b/b20_rental_yield_summary.jpg" alt="수익률 볼 때 주의" style="max-width:100%"></p>
-<h2>2. 수익률 광고 볼 때 주의</h2>
-<ul><li>공실 기간(1년에 1~2개월만 비어도 수익률이 크게 떨어져요)</li><li>관리비·수선비·재산세·종합소득세</li><li>'확정 수익 보장'은 기간과 보장 주체를 꼭 확인</li></ul>
-<div style="background:#fff8e1;border-left:5px solid #f0b400;padding:12px 14px;margin:16px 0"><b>현직 감정평가사 한마디</b><br>수익형 부동산은 수익률이 높아 보여도 되팔 때 가격이 잘 안 오르거나 오히려 떨어지는 경우가 많아요. 월세 수익과 함께 주변 매매 실거래가 흐름을 꼭 같이 보세요.</div>
-<p style="font-size:13px;color:#666">※ 일반적인 수익률 계산식으로 만든 참고용 계산기예요. 투자 권유가 아니에요.</p>
+
+<h2>3. 이럴 땐 계산이 달라져요</h2>
+<ol>
+<li><b>취득세율</b>: 주택은 1~3%(다주택·조정지역은 중과), 오피스텔·상가는 보통 4.6%(지방교육세·농특세 포함). 주거용 오피스텔도 취득할 때는 4.6%예요. → <a href="https://www.parules.com/2026/12/aacquisition-tax-calculator.html">취득세 계산기</a></li>
+<li><b>상가 부가세</b>: 상가를 살 때 건물분에 부가세 10%가 붙어요. 일반과세자로 등록하면 돌려받을 수 있지만, 그 돈만큼 처음 자금이 더 필요해요.</li>
+<li><b>렌트프리</b>: 처음 몇 달 월세를 면제해 주는 조건이면, 계약서 월세가 같아도 실제 1년 수입은 줄어요.</li>
+<li><b>종합소득세</b>: 월세는 다른 소득과 합쳐 과세돼요. 고소득자는 세후 수익률이 1%p 이상 더 낮아질 수 있어요.</li>
+<li><b>확정 수익 보장</b>: 분양사가 '2년간 연 6% 보장'을 하면, 보장이 끝난 뒤 실제 월세가 그보다 낮아 되팔 때 가격이 떨어지는 경우가 많아요.</li>
+</ol>
+
+<h2>4. 감정평가사는 수익률을 어떻게 보나요?</h2>
+<p>감정평가의 <b>수익환원법</b>은 '1년 순수익 ÷ 환원율 = 가격'으로 수익형 부동산의 가치를 구해요. 예를 들어 순수익이 연 1,040만 원이고 비슷한 물건의 환원율이 4%라면 가치는 약 2억 6천만 원이에요. 같은 순수익인데 매도인이 3억을 부른다면 시장 환원율보다 비싸게 사는 셈이에요.</p>
+<div style="background:#fff8e1;border-left:5px solid #f0b400;padding:12px 14px;margin:16px 0"><b>현직 감정평가사 한마디</b><br>수익률이 유독 높게 나오는 물건은 '싸서'가 아니라 공실 위험이나 입지 약점이 가격에 반영된 경우가 많아요. 주변의 비슷한 물건 몇 개의 월세와 매매 실거래가를 같이 놓고 환원율이 비슷한지 보면 과하게 부풀려진 분양가를 걸러내는 데 도움이 돼요.</div>
+
+<h2>5. 예금 이자와 비교하면</h2>
+<p>예금은 원금이 보장되고 관리할 일이 없어요. 수익형 부동산은 공실·수리·세입자 관리·매각 위험이 있으니, 순수익률이 예금 금리보다 <b>최소 1~2%p는 높아야</b> 위험을 감수할 이유가 있다고 보는 시각이 많아요(정해진 기준은 아니에요).</p>
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 오피스텔 임대수익률 평균은 몇 %인가요?</b><br>지역·시점에 따라 크게 달라요. 한국부동산원 '오피스텔 가격동향'에서 지역별 임대수익률을 매달 확인할 수 있어요.</p>
+<p><b>Q. 보증금을 높이면 수익률이 올라가나요?</b><br>실투자금이 줄어 실투자 수익률은 올라가지만, 월세가 줄어들고 나중에 돌려줄 돈이 커져요. <a href="https://www.parules.com/2026/12/blog-post_404.html">전월세 전환율</a> 기준으로 비교해 보세요.</p>
+<p><b>Q. 대출을 많이 받을수록 좋은가요?</b><br>대출 금리보다 수익률이 높을 때만 수익률이 커지고, 공실이 생기면 손실도 빠르게 커져요.</p>
+<p><b>Q. 관리비는 누가 내나요?</b><br>보통 세입자가 내지만 공실 기간에는 소유자가 내야 해요. 계산기의 '연 보유비용'에 넣어 두세요.</p>
+<p><b>Q. 상가 수익률 계산 때 권리금도 넣나요?</b><br>권리금은 세입자끼리 주고받는 돈이라 소유자의 수익률 계산에는 넣지 않아요.</p>
+<div style="border:2px dashed #999;border-radius:10px;padding:14px;margin:18px 0"><b>🖨️ 한 장 요약 · 임대수익률</b><ul><li>표면수익률과 순수익률은 1%p 이상 차이 날 수 있어요</li><li>부대비용·공실·보유비용·이자를 꼭 넣어 계산</li><li>대출 낀 물건일수록 공실에 민감</li><li>순수익 ÷ 환원율 = 가치, 주변 환원율과 비교</li><li>투자 권유가 아닌 계산 도구예요</li></ul></div><h2>함께 쓰면 좋은 계산기</h2><ul><li><a href="https://www.parules.com/2026/12/aacquisition-tax-calculator.html">주택 취득세 계산기</a></li><li><a href="https://www.parules.com/2026/12/blog-post_30.html">대출이자 계산기</a></li><li><a href="https://www.parules.com/2026/12/blog-post_404.html">전월세 전환율 계산기</a></li><li><a href="https://www.parules.com/2026/12/blog-post_123.html">평당가 계산기</a></li></ul>
+<p style="font-size:13px;color:#666">※ 일반적인 수익률 계산식과 감정평가 수익환원법의 원리로 만든 참고용 계산기예요. 투자 권유가 아니며, 세금은 국세청·위택스 안내를 확인하세요.</p>
