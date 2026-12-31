@@ -1,0 +1,47 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1231b/b26_vat_title.jpg" alt="부가세 계산기" style="max-width:100%"></p>
+<p><b>결론부터:</b> 일반과세자 부가세는 <b>매출세액(매출×10%) − 매입세액(매입×10%)</b>, 간이과세자는 <b>매출(공급대가) × 업종별 부가가치율 × 10% − 매입 공급대가 × 0.5%</b>예요. 2026년 2기(하반기) 확정신고·납부 기한은 <b>2027년 1월 25일(월)</b>이고, 간이과세자도 같은 날까지 1년치를 신고해요.</p>
+
+<h2>부가세 계산기</h2>
+<div style="border:2px solid #6e500a;border-radius:12px;padding:16px;max-width:600px;background:#fdf9ee">
+<p><label>과세 유형 <select id="vtT"><option value="g">일반과세자</option><option value="s">간이과세자</option></select></label></p>
+<p><label>매출 (만 원) <input type="number" id="vtS" min="0" placeholder="일반: 공급가액 / 간이: 부가세 포함" style="width:220px"></label></p>
+<p><label>매입 (만 원, 세금계산서·카드 수취분) <input type="number" id="vtP" min="0" value="0" style="width:140px"></label></p>
+<p id="vtRow" style="display:none"><label>업종 <select id="vtR"><option value="15">소매·음식점 15%</option><option value="20">제조·농임어업 20%</option><option value="25">숙박 25%</option><option value="30">건설·운수·정보통신 30%</option><option value="40">금융보험·전문서비스·부동산임대 40%</option><option value="30">그 밖의 서비스 30%</option></select></label></p>
+<p><button type="button" id="vtBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="vtOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">신용카드 매출세액공제·의제매입세액공제 등은 반영하지 않은 참고용이에요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('vtBtn'); if(!b) return;
+ var t=document.getElementById('vtT'); t.addEventListener('change',function(){document.getElementById('vtRow').style.display=t.value=='s'?'block':'none';});
+ function f(x){return Math.round(x*1e4).toLocaleString('ko-KR')+'원';}
+ b.addEventListener('click',function(){
+  var S=parseFloat(document.getElementById('vtS').value||'0'), P=parseFloat(document.getElementById('vtP').value||'0')||0, o=document.getElementById('vtOut');
+  if(!(S>0)){o.innerHTML='매출을 입력해 주세요.';return;}
+  if(t.value=='g'){var out=S*0.1, inn=P*0.1, v=out-inn; o.innerHTML='매출세액 '+f(out)+' − 매입세액 '+f(inn)+'<br><b>'+(v>=0?'납부할 세액 약 '+f(v):'환급 예상 약 '+f(-v))+'</b>';}
+  else{var R=parseFloat(document.getElementById('vtR').value), tax=S*R/100*0.1, cr=P*0.005, v2=Math.max(tax-cr,0);
+   o.innerHTML=(S<4800?'<b>연 공급대가 4,800만 원 미만이라 납부의무 면제</b> (신고는 해야 해요)<br>':'')+'납부세액 '+f(tax)+' − 매입세액공제 '+f(cr)+'<br><b>'+(S<4800?'(면제 전) ':'')+'납부할 세액 약 '+f(v2)+'</b><br><span style="font-size:13px;color:#666">간이과세자는 환급이 없어요.</span>';}
+ });
+})();
+</script>
+
+<h2>계산 예시 3가지</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>상황</th><th>계산</th><th>납부세액</th></tr></thead><tbody>
+<tr><td>일반과세 카페, 반기 매출 1억·매입 4,000만</td><td>1,000만 − 400만</td><td>600만 원</td></tr>
+<tr><td>간이과세 음식점, 연 공급대가 8,000만·매입 3,000만</td><td>8,000만×15%×10% − 3,000만×0.5%</td><td>105만 원</td></tr>
+<tr><td>간이과세 온라인 소매, 연 공급대가 4,500만</td><td>4,800만 미만</td><td>납부면제</td></tr>
+</tbody></table>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1231b/b26_vat_summary.jpg" alt="부가세 계산 핵심" style="max-width:100%"></p>
+
+<h2>이럴 땐 달라져요</h2>
+<ol>
+<li><b>세금계산서 없는 매입</b>: 간이영수증·현금 결제분은 매입세액공제를 받을 수 없어요.</li>
+<li><b>음식점 의제매입세액공제</b>: 면세 농산물 등을 산 금액의 일정 비율을 추가로 공제받을 수 있어요.</li>
+<li><b>신용카드 매출세액공제</b>: 개인 일반과세자(매출 10억 이하)와 간이과세자는 카드 매출의 일정 비율을 연 한도 안에서 공제받아요.</li>
+<li><b>부동산 임대업</b>: 상가 임대는 월세 외에 보증금에 대한 간주임대료에도 부가세가 붙어요.</li>
+</ol>
+
+<div style="background:#fff8e1;border-left:5px solid #f0b400;padding:12px 14px;margin:16px 0"><b>현직 감정평가사 한마디</b><br>상가 건물을 팔 때 건물분 공급가액에는 부가세가 붙고 토지분에는 붙지 않아요. 계약서에 토지·건물 가액을 나눠 적지 않으면 기준시가 등으로 안분하게 되니, 매매 전에 건물분을 어떻게 나눌지 세무사와 미리 정해 두세요.</div><h2>자주 묻는 질문</h2><p><b>Q. 부가세 확정신고 기한은 언제인가요?</b><br>2026년 2기분은 2027년 1월 25일(월)까지 홈택스로 신고·납부해요.</p><p><b>Q. 간이과세자도 1월에 신고하나요?</b><br>네. 간이과세자는 1년(1~12월)치를 1월 25일까지 한 번에 신고해요.</p><p><b>Q. 간이과세자 기준은?</b><br>직전 연도 공급대가가 1억 400만 원 미만인 개인사업자예요. 업종·지역에 따라 배제되는 경우가 있어요.</p><p><b>Q. 매입세액이 더 많으면?</b><br>일반과세자는 차액을 환급받고, 간이과세자는 환급이 없어요.</p><p><b>Q. 늦게 신고하면?</b><br>무신고 가산세와 납부지연 가산세(하루 0.022%)가 붙어요.</p><div style="border:2px dashed #999;border-radius:10px;padding:14px;margin:18px 0"><b>🖨️ 한 장 요약</b><ul><li>일반: 매출×10% − 매입×10%</li><li>간이: 공급대가×업종률×10% − 매입×0.5%</li><li>간이 연 4,800만 미만 납부면제</li><li>기한 2027년 1월 25일(월)</li><li>세금계산서 없는 매입은 공제 X</li></ul></div><h2>함께 쓰면 좋은 계산기</h2><ul><li><a href="https://www.parules.com/2026/12/blog-post_31.html">임대수익률 계산기</a></li><li><a href="https://www.parules.com/2026/12/blog-post_29.html">종합부동산세 계산기 2027</a></li><li><a href="https://www.parules.com/2026/12/blog-post_260.html">환산취득가액 계산기</a></li></ul>
+<p style="font-size:13px;color:#666">※ 출처: 부가가치세법(간이과세 업종별 부가가치율, 납부의무 면제 기준), 국세청 홈택스 부가가치세 신고 안내.</p>

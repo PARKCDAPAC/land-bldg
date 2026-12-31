@@ -1,0 +1,52 @@
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1231b/b25_prepayment_fee_title.jpg" alt="중도상환수수료 계산기" style="max-width:100%"></p>
+<p><b>결론부터:</b> 중도상환수수료는 보통 <b>상환액 × 수수료율 × (남은 면제기간 ÷ 전체 면제기간)</b>으로 계산하고, 대출 실행 후 <b>3년</b>이 지나면 대부분 0원이에요. 2억 원을 1.2% 요율로 1년 만에 갚으면 약 <b>160만 원</b>이에요. 2025년 1월 13일부터는 금융사가 실제 비용만 반영하도록 바뀌어 요율이 전보다 낮아졌어요.</p>
+
+<h2>중도상환수수료 계산기</h2>
+<div style="border:2px solid #46286e;border-radius:12px;padding:16px;max-width:600px;background:#f6f2fc">
+<p><label>중도상환 금액 (만 원) <input type="number" id="pfA" min="0" placeholder="예: 20000" style="width:120px"></label></p>
+<p><label>수수료율 (%) <input type="number" id="pfR" min="0" step="0.01" value="1.2" style="width:80px"></label></p>
+<p><label>대출 실행일 <input type="date" id="pfS"></label></p>
+<p><label>상환 예정일 <input type="date" id="pfE"></label></p>
+<p><label>면제기간 (년) <input type="number" id="pfY" min="1" value="3" style="width:70px"></label></p>
+<p><label>연간 무수수료 한도 (%, 없으면 0) <input type="number" id="pfF" min="0" value="0" style="width:70px"></label></p>
+<p><button type="button" id="pfBtn" style="padding:8px 18px;font-size:15px">계산하기</button></p>
+<div id="pfOut" style="font-size:16px;line-height:1.7"></div>
+<p style="font-size:13px;color:#666;margin-top:8px">일반적인 잔여기간 비례 방식 참고용이에요. 실제 금액은 대출 약정서 기준이에요. 입력값은 저장되지 않아요.</p>
+</div>
+<script>
+(function(){
+ var b=document.getElementById('pfBtn'); if(!b) return;
+ b.addEventListener('click',function(){
+  var A=parseFloat(document.getElementById('pfA').value||'0'), R=parseFloat(document.getElementById('pfR').value||'0')||0, S=document.getElementById('pfS').value, E=document.getElementById('pfE').value, Y=parseFloat(document.getElementById('pfY').value||'3')||3, F=parseFloat(document.getElementById('pfF').value||'0')||0, o=document.getElementById('pfOut');
+  if(!(A>0)||!S||!E){o.innerHTML='상환 금액과 날짜를 입력해 주세요.';return;}
+  var s=new Date(S), e=new Date(E), end=new Date(s); end.setFullYear(end.getFullYear()+Y);
+  var tot=(end-s)/864e5, rem=Math.max((end-e)/864e5,0), used=(e-s)/864e5;
+  if(used<0){o.innerHTML='상환일이 실행일보다 빨라요.';return;}
+  var fee=rem>0?A*R/100*rem/tot:0;
+  o.innerHTML=rem>0?('<b>중도상환수수료 약 '+Math.round(fee*1e4).toLocaleString('ko-KR')+'원</b><br>남은 면제기간 '+Math.round(rem)+'일 / 전체 '+Math.round(tot)+'일'+(F>0?'<br>※ 연 '+F+'% 무수수료 한도가 있으면 그만큼 뺀 금액에만 붙어요: 약 '+Math.round(fee*(1-F/100)*1e4).toLocaleString('ko-KR')+'원 (한도 전액이 남은 경우)':'')):'<b>수수료 0원</b> — 면제기간('+Y+'년)이 지났어요.';
+ });
+})();
+</script>
+
+<h2>계산 예시 3가지 (면제기간 3년)</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th>상황</th><th>계산</th><th>수수료</th></tr></thead><tbody>
+<tr><td>2억 상환, 요율 1.2%, 1년 경과(2년 남음)</td><td>2억×1.2%×2/3</td><td>160만 원</td></tr>
+<tr><td>1억 상환, 요율 0.6%, 2년 경과(1년 남음)</td><td>1억×0.6%×1/3</td><td>20만 원</td></tr>
+<tr><td>3억 상환, 요율 1.4%, 6개월 경과(2.5년 남음)</td><td>3억×1.4%×2.5/3</td><td>350만 원</td></tr>
+</tbody></table>
+
+<p><img src="https://raw.githubusercontent.com/PARKCDAPAC/land-bldg/main/nimg/bs1231b/b25_prepayment_fee_summary.jpg" alt="중도상환수수료 핵심" style="max-width:100%"></p>
+
+<h2>갈아타기 전에 꼭 비교하세요</h2>
+<p>대환대출로 금리를 낮출 때는 <b>(줄어드는 이자) &gt; (중도상환수수료 + 새 대출 부대비용)</b>인지 봐야 해요. 2억 원을 금리 1%p 낮추면 1년에 약 200만 원 이자가 줄어드니, 위 첫 번째 예시(160만 원)라면 1년 안에 본전을 찾아요. 새 대출의 인지세·근저당 설정 비용·감정 비용도 함께 따져 보세요.</p>
+
+<h2>이럴 땐 달라져요</h2>
+<ol>
+<li><b>연 10% 무수수료 조건</b>: 일부 상품은 매년 원금의 10%까지는 수수료 없이 갚을 수 있어요.</li>
+<li><b>매각·이사 사유</b>: 집을 팔거나 실거주 이전 등 정해진 사유는 감면·면제되는 상품이 있어요.</li>
+<li><b>정책대출</b>: 디딤돌·버팀목 등은 수수료율과 면제 조건이 시중은행과 달라요.</li>
+<li><b>2025년 1월 13일 이전 계약</b>: 개편 전 요율이 그대로 적용될 수 있어 약정서를 꼭 확인하세요.</li>
+</ol>
+
+<div style="background:#fff8e1;border-left:5px solid #f0b400;padding:12px 14px;margin:16px 0"><b>현직 감정평가사 한마디</b><br>집을 팔면서 대출을 갚을 때 매수인이 잔금일에 상환하는 구조라면, 상환일이 잔금일로 정해져 수수료가 그날 기준으로 계산돼요. 매매 계약 전에 은행에서 예상 수수료를 미리 받아 두면 잔금 정산이 깔끔해요.</div><h2>자주 묻는 질문</h2><p><b>Q. 중도상환수수료는 몇 년 지나면 없어지나요?</b><br>보통 대출 실행 후 3년이에요. 상품에 따라 다르니 약정서를 확인하세요.</p><p><b>Q. 일부만 갚아도 수수료가 붙나요?</b><br>네, 갚는 금액에 비례해 붙어요. 무수수료 한도가 있으면 그 금액까지는 0원이에요.</p><p><b>Q. 2025년 개편으로 뭐가 바뀌었나요?</b><br>금융사가 자금 운용 손실 등 실제 비용만 수수료에 넣도록 바뀌어, 주담대·신용대출 요율이 전반적으로 내려갔어요.</p><p><b>Q. 신용대출도 수수료가 있나요?</b><br>있는 상품도 있고, 마이너스통장처럼 없는 경우도 있어요.</p><p><b>Q. 수수료는 세금 공제가 되나요?</b><br>주택담보대출 이자 상환액 소득공제 대상은 이자이고, 중도상환수수료는 일반적으로 포함되지 않아요.</p><div style="border:2px dashed #999;border-radius:10px;padding:14px;margin:18px 0"><b>🖨️ 한 장 요약</b><ul><li>상환액 × 요율 × 남은기간/면제기간</li><li>보통 3년 지나면 0원</li><li>2억·1.2%·2년 남음 → 160만 원</li><li>갈아타기 전 이자 절감액과 비교</li><li>2025.1.13 이전 계약은 약정서 확인</li></ul></div><h2>함께 쓰면 좋은 계산기</h2><ul><li><a href="https://www.parules.com/2026/12/blog-post_30.html">대출이자 계산기</a></li><li><a href="https://www.parules.com/2026/12/blog-post_404.html">감정평가 수수료 계산기</a></li><li><a href="https://www.parules.com/2026/12/aacquisition-tax-calculator.html">취득세 계산기</a></li></ul>
+<p style="font-size:13px;color:#666">※ 출처: 금융위원회 중도상환수수료 부과체계 개선(2025.1.13 시행) 발표, 은행연합회 소비자포털 중도상환수수료 비교공시.</p>
